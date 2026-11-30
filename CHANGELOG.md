@@ -49,6 +49,15 @@ First public release.
 - **Validation**: acceptance tests for every gate in `docs/validation.md`; results in
   `REPORT.md`. CI runs lint and the non-OpenFOAM suite on Ubuntu and Windows.
 
+- **Documentation site**: https://phylas-integrity.github.io/geomcap/ (MkDocs Material),
+  with a figure gallery and interactive 2D SDF and 3D GLB demos.
+
+### Fixed
+
+- Gmsh mesh outputs and their sidecar files are written under a temporary name and moved
+  into place atomically, so concurrent jobs for the same cache key (for example under
+  pytest-xdist) never read a half-written `.msh` file.
+
 ### Known limitations
 
 - Route B (snappyHexMesh) is meshed and passes `checkMesh` but is not solved.
