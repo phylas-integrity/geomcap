@@ -1,0 +1,60 @@
+{
+  "models": [
+    {
+      "file": "cylinder_body_p.glb",
+      "title": "Cylinder body: wall pressure",
+      "source": "runs/pipeline/body_p.glb (Route A level 1, converged, written by examples/run_pipeline.py)",
+      "fields": {
+        "p": "kinematic pressure p (m²/s²), as solved",
+        "Cp": "pressure coefficient p / (½ U_mean²), U_mean = 0.2 m/s (1)",
+        "z": "z coordinate (m)"
+      },
+      "bytes": 19132,
+      "n_points": 320,
+      "n_triangles": 320
+    },
+    {
+      "file": "naca2412_solid.glb",
+      "title": "NACA 2412 solid",
+      "source": "geomcap.shapes.Naca4().surface_mesh(h = 0.01 m) (Gmsh), theta = (0.02, 0.4, 0.12, 0)",
+      "fields": {
+        "thickness": "section thickness at the vertex's chordwise station, length of {y : φ(x, y) < 0} on the SDF (m)",
+        "x": "x coordinate, chordwise (m)",
+        "z": "z coordinate, span (m)"
+      },
+      "bytes": 303256,
+      "n_points": 4700,
+      "n_triangles": 9396
+    },
+    {
+      "file": "cylinder_fluid_patches.glb",
+      "title": "CylinderChannel fluid domain: patches",
+      "source": "geomcap.shapes.CylinderChannel().surface_mesh(h = 0.02 m, domain='fluid') (Gmsh), nominal theta",
+      "fields": {
+        "patch": "patch id (categorical)",
+        "x": "x coordinate (m)"
+      },
+      "categories": {
+        "patch": [
+          "inlet",
+          "outlet",
+          "walls",
+          "body",
+          "front",
+          "back"
+        ]
+      },
+      "patch_triangles": {
+        "inlet": 84,
+        "outlet": 84,
+        "walls": 880,
+        "body": 64,
+        "front": 5336,
+        "back": 5336
+      },
+      "bytes": 350048,
+      "n_points": 6456,
+      "n_triangles": 11784
+    }
+  ]
+}

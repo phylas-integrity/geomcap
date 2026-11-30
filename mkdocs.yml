@@ -1,0 +1,85 @@
+site_name: geomcap
+site_description: Parametric CAD to analysis-ready geometry, with shape-parameter uncertainty.
+site_url: https://phylas-integrity.github.io/geomcap/
+repo_url: https://github.com/phylas-integrity/geomcap
+repo_name: phylas-integrity/geomcap
+edit_uri: edit/main/docs/
+copyright: geomcap is released under the Apache License 2.0.
+
+# Build locally (nothing is added to pyproject.toml):
+#   uv run --with mkdocs-material==9.8.2 mkdocs build --strict -d runs/site
+# Figures, models and 2D frames are committed; regenerate them with
+#   uv run python scripts/figures/make_all.py
+#   uv run python scripts/figures/make_models.py
+#   uv run python scripts/figures/make_frames2d.py
+docs_dir: docs
+
+theme:
+  name: material
+  font: false            # no Google Fonts request; system fonts
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Guide:
+      - Architecture: architecture.md
+      - Conventions: conventions.md
+      - Bridge API: bridge-api.md
+      - OpenFOAM backend: openfoam-backend.md
+      - Validation: validation.md
+  - Gallery: gallery.md
+  - Demos:
+      - 2D: demos/2d.md
+      - 3D: demos/3d.md
+  - Report: build-report.md
+  - Contract: CONTRACT.md

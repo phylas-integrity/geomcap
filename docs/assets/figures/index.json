@@ -1,0 +1,115 @@
+{
+  "fig_mesh_convergence": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/mesh_convergence.png",
+      "docs/assets/figures/mesh_convergence.svg"
+    ],
+    "sources": [
+      "runs/logs/l4/test_route_a_monotone_convergence.json"
+    ]
+  },
+  "fig_smoothness": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/smoothness.png",
+      "docs/assets/figures/smoothness.svg"
+    ],
+    "sources": [
+      "runs/logs/l4/test_cd_smoothness_in_radius.json"
+    ]
+  },
+  "fig_uq_histogram": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/uq_histogram.png",
+      "docs/assets/figures/uq_histogram.svg"
+    ],
+    "sources": [
+      "runs/uq/summary.json"
+    ]
+  },
+  "fig_uq_variance": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/uq_variance.png",
+      "docs/assets/figures/uq_variance.svg"
+    ],
+    "sources": [
+      "runs/uq/summary.json"
+    ]
+  },
+  "fig_uq_sobol": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/uq_sobol.png",
+      "docs/assets/figures/uq_sobol.svg"
+    ],
+    "sources": [
+      "runs/uq/summary.json",
+      "runs/uq/materialise_summary.json"
+    ]
+  },
+  "fig_sdf_mask": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/sdf_mask.png",
+      "docs/assets/figures/sdf_mask.svg"
+    ],
+    "sources": [
+      "recomputed: geomcap.bridges.cfdlab.sdf_on_grid, cfdlab.mask"
+    ]
+  },
+  "fig_shape_velocity": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/shape_velocity.png",
+      "docs/assets/figures/shape_velocity.svg"
+    ],
+    "sources": [
+      "recomputed: geomcap.bridges.cfdlab.boundary_velocity"
+    ]
+  },
+  "fig_mesh_route_a": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/mesh_route_a.png"
+    ],
+    "sources": [
+      "runs/pipeline/case/constant/polyMesh",
+      "runs/pipeline/case/geomcap_case.json"
+    ]
+  },
+  "fig_mesh_gmsh": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/mesh_gmsh.png"
+    ],
+    "sources": [
+      "runs/pipeline/fluid_volume.msh",
+      "runs/pipeline/manifest.json"
+    ]
+  },
+  "fig_mesh_route_b": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/mesh_route_b.png"
+    ],
+    "sources": [
+      "runs/test/l4/gate/mesh_B_L1/constant/polyMesh",
+      "runs/test/l4/gate/mesh_B_L1/geomcap_case.json"
+    ]
+  },
+  "fig_flow_field": {
+    "status": "ok",
+    "outputs": [
+      "docs/assets/figures/flow_field.png"
+    ],
+    "sources": [
+      "runs/pipeline/case/400/p",
+      "runs/pipeline/case/400/U",
+      "runs/pipeline/case/constant/polyMesh",
+      "runs/pipeline/case/geomcap_result.json"
+    ]
+  }
+}

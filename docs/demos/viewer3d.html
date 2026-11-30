@@ -1,0 +1,65 @@
+<!doctype html>
+<!--
+  geomcap 3D demo viewer, embedded by docs/demos/3d.md (also usable on its own).
+  three.js r170 (MIT) is vendored next to this file in ./vendor/ (licence: vendor/three.LICENSE).
+  No CDN, no network access beyond this site. Models and their descriptions: ../assets/models/.
+  Usage: viewer3d.html?model=<file name from models.json>
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>geomcap 3D viewer</title>
+<style>
+  :root { color-scheme: light; --bg: #f6f6f4; --fg: #191919; --fg2: #666666;
+          --panel: rgba(255,255,255,0.94); --line: #d0d0cc; }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #19191c; --fg: #efefef; --fg2: #9c9c9c;
+          --panel: rgba(34,34,38,0.94); --line: #3d3d44; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+               font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #view { position: fixed; inset: 0; }
+  #view canvas { display: block; touch-action: none; }
+  #panel { position: fixed; top: 10px; left: 10px; width: min(300px, calc(100vw - 44px));
+           background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           padding: 10px 12px; box-sizing: border-box; }
+  #panel h1 { font-size: 14px; margin: 0 0 4px; }
+  #panel label { display: block; margin: 8px 0 2px; color: var(--fg2); }
+  #panel select { width: 100%; font: inherit; }
+  #bar { height: 12px; border-radius: 3px; border: 1px solid var(--line); margin-top: 8px; }
+  #ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  #cats { list-style: none; padding: 0; margin: 8px 0 0; }
+  #cats li { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  #cats .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  #status, #src { margin-top: 8px; color: var(--fg2); font-size: 12px; overflow-wrap: anywhere; }
+  #fallback { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+              padding: 24px; text-align: center; }
+  details summary { cursor: pointer; margin-top: 8px; color: var(--fg2); }
+  @media (max-width: 520px) { #panel { font-size: 12px; padding: 8px; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="fallback" role="alert">
+  <p>This 3D demo needs WebGL, which is not available in this browser or is disabled.
+  The models can still be downloaded from the demo page and opened in any glTF viewer.</p>
+</div>
+<div id="panel">
+  <h1 id="title">geomcap 3D viewer</h1>
+  <label for="model">Model</label>
+  <select id="model"></select>
+  <label for="field">Colour by field</label>
+  <select id="field" disabled></select>
+  <div id="legend" hidden>
+    <div id="bar"></div>
+    <div id="ticks"><span id="tmin"></span><span id="tunit"></span><span id="tmax"></span></div>
+  </div>
+  <ul id="cats" hidden></ul>
+  <div id="status">Loading…</div>
+  <details><summary>About this model</summary><div id="src"></div></details>
+</div>
+<script type="module" src="./viewer3d.js"></script>
+</body>
+</html>
