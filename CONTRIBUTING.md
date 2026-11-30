@@ -2,6 +2,7 @@
 
 Thanks for your interest. geomcap is small and validation-driven: every numerical claim is
 pinned by a test with a stated tolerance, and the rules below exist to keep it that way.
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development setup
 
