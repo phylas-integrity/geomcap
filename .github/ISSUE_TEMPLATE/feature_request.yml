@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a new shape, backend, output format or API.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that geomcap does not support today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The API or behaviour you have in mind. Say which module it belongs in (see CONTRIBUTING.md, module boundaries).
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How would it be validated?
+      description: The acceptance test you would expect, with a quantity, a tolerance and a reference (analytic value, benchmark or independent code).
+  - type: textarea
+    id: licence
+    attributes:
+      label: Licence considerations
+      description: Does it need a new dependency? If it is copyleft, how would it stay behind a process or module boundary?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

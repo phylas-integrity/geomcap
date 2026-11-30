@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in geomcap gives a wrong result, crashes, or does not match the docs.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A minimal reproduction and the exact versions make a fix much faster.
+        If the problem is a numerical discrepancy, please give absolute values, not only ratios.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A short script or command, including the shape, theta and mesh size.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output and logs
+      description: Traceback, pytest output, or the relevant part of `runs/.../manifest.json` or an OpenFOAM log.
+      render: text
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Pipeline stage
+      multiple: true
+      options:
+        - CAD / STEP / STL (geomcap.cad)
+        - SDF, mask, boundary velocity (geomcap.diff)
+        - Surface or volume meshing (Gmsh worker, pytetwild)
+        - OpenFOAM case, mesh or solve
+        - UQ sampling or moments (geomcap.uq)
+        - GLB export or viewer (geomcap.viz)
+        - Solver bridge (geomcap.bridges.cfdlab)
+        - Install / environment / CI
+        - Other
+  - type: input
+    id: version
+    attributes:
+      label: geomcap version or commit
+      placeholder: 0.1.0 or a commit SHA
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python
+      placeholder: e.g. Ubuntu 24.04, Python 3.12.9, uv 0.6.12
+    validations:
+      required: true
+  - type: input
+    id: openfoam
+    attributes:
+      label: OpenFOAM backend (if relevant)
+      placeholder: e.g. Docker opencfd/openfoam-default:2512, or none
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I installed from the lockfile (`uv sync --locked`).
+        - label: I searched existing issues.

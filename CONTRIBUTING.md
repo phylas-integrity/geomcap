@@ -1,0 +1,130 @@
+# Contributing to geomcap
+
+Thanks for your interest. geomcap is small and validation-driven: every numerical claim is
+pinned by a test with a stated tolerance, and the rules below exist to keep it that way.
+
+## Development setup
+
+geomcap uses [uv](https://docs.astral.sh/uv/) with a committed lockfile and Python 3.12.
+
+```bash
+git clone https://github.com/phylas-integrity/geomcap
+cd geomcap
+uv sync --locked            # creates .venv (Python 3.12) with the dev group: pytest, pytest-xdist, ruff
+uv sync --locked --group examples   # optional: adds matplotlib for examples/run_uq.py
+uv run pytest tests/contract -q
+```
+
+`uv sync --locked` fails if `pyproject.toml` and `uv.lock` disagree; that is deliberate.
+Every dependency is pinned with `==`. If you need a new dependency or a version change:
+
+1. edit `pyproject.toml`, run `uv lock`, and check `uv lock --check`;
+2. regenerate the licence table with `uv run python tools/gen_licenses.py` and review any new
+   VERIFY rows in `LICENSES.md`;
+3. record the reason in `DECISIONS.md`.
+
+geomcap is developed and tested on Linux and natively on Windows (no WSL needed for the
+Python parts). On Windows, multiprocessing uses spawn, so every script that starts workers
+must guard its entry point with `if __name__ == "__main__":`.
+
+## Running the tests
+
+| Command | What it runs |
+|---|---|
+| `uv run pytest -m "not openfoam" -n 2` | everything that does not need a solver (this is what CI runs) |
+| `uv run pytest tests/contract -q` | the frozen contract: protocol conformance, pack/unpack, import isolation |
+| `uv run pytest -m "not openfoam and not slow"` | a quicker local loop |
+| `uv run pytest -rA` | the full suite, including `openfoam` tests (see below) |
+
+Markers (registered in `pyproject.toml`, `--strict-markers` is on):
+
+- **`openfoam`**: needs a working OpenFOAM backend. These tests are *not* deselected by
+  default. When no backend is found they are reported as **SKIPPED** with the reason, never
+  as passed.
+- **`slow`**: long-running (minutes), e.g. the 64-realisation UQ gates.
+
+Generated files go under `runs/` (git-ignored). Set `GEOMCAP_RUNS_DIR` to put them elsewhere.
+Acceptance tests write their measured values to `runs/logs/<area>/<test>.json`.
+
+### OpenFOAM tests with Docker
+
+1. Install Docker (Docker Desktop on Windows or macOS, Docker Engine on Linux) and start it.
+2. Pull the image once. geomcap never pulls images itself:
+
+   ```bash
+   docker pull opencfd/openfoam-default:2512
+   ```
+
+3. Run the solver tests:
+
+   ```bash
+   uv run pytest -m openfoam -rA
+   ```
+
+The runner creates and reuses one long-lived container named `geomcap-foam` and copies case
+directories in and out with `docker cp` (no bind mounts). Force or disable a backend with
+`GEOMCAP_FOAM_BACKEND=docker|wsl|none`; override the image or container name with
+`GEOMCAP_FOAM_IMAGE` and `GEOMCAP_FOAM_CONTAINER`. Details: `docs/openfoam-backend.md`.
+
+Notes:
+
+- The full solver suite took about 27 minutes on an 8-core machine; the two UQ gates
+  dominate (64 meshes and 71 solves).
+- Each UQ gate works in its own directory under `runs/test/l5/`, so the gates can run in
+  any order under `pytest -n`. Tests never write `runs/uq/`.
+- Heavy parallelism (UQ processes, OpenFOAM solves) is capped by `GEOMCAP_MAX_WORKERS`
+  (default and hard cap 4) and divided across pytest-xdist workers (`geomcap.parallel`).
+
+## Operating rules
+
+These rules are not negotiable. A PR that breaks one will not be merged.
+
+1. **Never weaken a gate.** Do not loosen a tolerance, delete, skip, xfail or mock an
+   acceptance test to make it pass. If a test fails, find the cause. If you believe a
+   tolerance is genuinely wrong, leave the test failing and make the case with numbers in
+   the PR and in `DECISIONS.md`. The gates and their tolerances are listed in
+   `docs/validation.md`.
+2. **Record decisions.** Every judgement call or deviation from `docs/validation.md` or
+   `docs/CONTRACT.md` gets an entry in `DECISIONS.md`: a heading `## D-NNN <title>`, then
+   **Decision**, **Reason**, **Evidence** (paths and numbers) and **Owner**. Do not rewrite
+   other entries; add a new one that supersedes them.
+3. **No unchecked explanations.** Do not state a mechanism you have not tested against data.
+   Unverified ideas go under a heading "Hypotheses, untested".
+4. **Absolute magnitudes.** Report absolute values next to any ratio or percentage.
+5. **Determinism.** Fixed seeds everywhere (the Sobol seed is 1729, bootstrap seed 0), no
+   network access at test time, Gmsh with one thread.
+6. **Lint.** `uv run ruff check geomcap tests tools examples` must be clean.
+7. **Line endings.** LF for every text file, including every OpenFOAM dictionary
+   (`.gitattributes` enforces it). Write files with `newline="\n"`.
+
+## Module boundaries
+
+The boundaries are part of the licence story (see `NOTICE`) and of the design. They are
+enforced by `tests/contract/test_import_isolation.py`; do not weaken that test either.
+
+| Rule | Why |
+|---|---|
+| Only `geomcap/discretize/gmsh_worker.py` imports `gmsh`, and it runs as a separate process (`python -m geomcap.discretize.gmsh_worker`) that exchanges files | Gmsh is GPL; the mesher stays swappable |
+| Only `geomcap/discretize/openfoam.py` and `geomcap/discretize/foam_*.py` import `foamlib` or `classy_blocks` | foamlib is GPL-3.0-only |
+| OpenFOAM is never a Python dependency; it runs in Docker or an external install through the runner interface | OpenFOAM is GPL |
+| `geomcap/diff/` imports only JAX, NumPy, the standard library and `geomcap.diff` | the differentiable layer must stay pure and importable without CAD back-ends |
+| `geomcap/uq/` never imports OCP, build123d, cadquery, gmsh, foamlib, classy_blocks or pytetwild at module level | UQ stays independent of any back-end |
+| `geomcap/bridges/` imports no solver, CAD or meshing back-end | it is the array contract for external solvers |
+| `import geomcap` does not import OCP, build123d, cadquery, gmsh or foamlib | heavy back-ends are imported lazily inside functions |
+
+The public interfaces in `docs/CONTRACT.md` §5 are frozen for 0.x: you may add functions and
+keyword-only options with defaults, but not rename, remove or reorder positional arguments or
+change return types without a decision entry and a changelog note.
+
+## Pull requests
+
+- Keep PRs focused. Fill in the PR template checklist.
+- Add tests with the change. New acceptance-style tests write their measured values to
+  `runs/logs/...` and assert the tolerance stated in the docs.
+- Add an entry under "Unreleased" in `CHANGELOG.md` for user-visible changes.
+- Do not use em-dashes in prose (house style).
+
+## Licence
+
+geomcap is licensed under Apache-2.0 (`LICENSE`, `NOTICE`). By contributing you agree that
+your contribution is licensed the same way. Do not copy or paraphrase code from GPL projects.

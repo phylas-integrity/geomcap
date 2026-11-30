@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.step binary
+*.stp binary
+*.STEP binary
+*.stl binary
+*.glb binary
+*.msh binary
+*.png binary
+*.brep binary
+*.igs binary
+*.iges binary
+*.vtu binary

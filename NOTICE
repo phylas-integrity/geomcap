@@ -1,0 +1,46 @@
+geomcap
+Copyright 2026 geomcap contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Copyleft tools: run externally, never linked or vendored
+--------------------------------------------------------
+geomcap contains no code copied or paraphrased from GPL projects. The GPL tools it uses are
+kept behind process or module boundaries, and the repository's contract tests enforce those
+boundaries (tests/contract/test_import_isolation.py).
+
+- Gmsh (GPL-2.0-or-later per its package metadata; see Gmsh's own licence text for the exact
+  terms) is invoked only as a separate process, `python -m geomcap.discretize.gmsh_worker`,
+  which reads a JSON job file and a STEP file and writes a mesh file. `import gmsh` appears in
+  no other module, so the mesher can be swapped out.
+- OpenFOAM (GPL) is not a Python dependency. It runs only inside a Docker container
+  (default image opencfd/openfoam-default:2512) or an external installation reached through
+  geomcap's runner interface. Cases are exchanged as files. OpenFOAM is never linked against
+  or vendored.
+- foamlib (GPL-3.0-only per its package metadata) and classy_blocks (MIT per its package
+  metadata), the Python libraries used to write OpenFOAM cases, are imported only by
+  geomcap/discretize/openfoam.py and geomcap/discretize/foam_*.py. No other module imports
+  them; geomcap/diff/, geomcap/uq/ and geomcap/bridges/ do not depend on them.
+
+All Python runtime dependencies are used under their own licences. LICENSES.md lists each
+one's declared licence, generated from installed package metadata by tools/gen_licenses.py.
+Rows marked VERIFY there have not been checked against the upstream licence text.
+
+Vendored third-party code
+-------------------------
+- three.js r170, Copyright 2010-2024 three.js authors, MIT License. The files under
+  examples/vendor/ (three.module.js and the addons under examples/vendor/jsm/) are unmodified
+  copies used by examples/viewer.html. The licence text is in examples/vendor/three.LICENSE.
+
+Benchmark reference
+-------------------
+The CylinderChannel shape and its validation reproduce the DFG 2D-1 benchmark (laminar flow
+around a cylinder, Re = 20), with reference values C_D = 5.5795 and C_L = 0.0106, from:
+
+- Schäfer, M., Turek, S., Durst, F., Krause, E. and Rannacher, R., Benchmark computations of
+  laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II,
+  Notes on Numerical Fluid Mechanics (NNFM), Vieweg+Teubner 1996, 547-566,
+  doi:10.1007/978-3-322-89849-4_39.
+
+The NACA 4-digit section (Naca4) uses the standard NACA 4-digit thickness and camber
+formulas, with the closed-trailing-edge coefficient -0.1036.

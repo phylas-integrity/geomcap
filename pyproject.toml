@@ -1,0 +1,85 @@
+[project]
+name = "geomcap"
+version = "0.1.0"
+description = "Parametric CAD to analysis-ready geometry with shape-parameter uncertainty"
+requires-python = ">=3.12,<3.13"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "geomcap contributors" }]
+keywords = [
+    "cad", "geometry", "signed-distance-function", "jax", "differentiable-programming",
+    "mesh-generation", "gmsh", "openfoam", "cfd", "uncertainty-quantification",
+    "shape-uncertainty", "sobol", "gltf",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "build123d==0.13.0",
+    "cadquery-ocp==8.0.1.1.0",
+    "gmsh==4.15.2",
+    "manifold3d==3.5.2",
+    "pytetwild==0.4.2",
+    "foamlib==1.10.5",
+    "classy-blocks==1.12.1",
+    "jax==0.12.1",
+    "jaxlib==0.12.1",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "trimesh==5.2.2",
+    "meshio==5.3.5",
+    "pyvista==0.49.3",
+]
+
+[project.urls]
+Homepage = "https://phylas-integrity.github.io/geomcap/"
+Documentation = "https://phylas-integrity.github.io/geomcap/"
+Repository = "https://github.com/phylas-integrity/geomcap"
+Issues = "https://github.com/phylas-integrity/geomcap/issues"
+Changelog = "https://github.com/phylas-integrity/geomcap/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
+# examples/run_uq.py plots with matplotlib; pinned here at the version already locked as a
+# transitive dependency of pyvista/vtk (REPORT deviation 11; continue.md C-005).
+# Install with `uv sync --group examples`.
+examples = ["matplotlib==3.11.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["geomcap"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# openfoam tests are NOT deselected by default: they must show up as SKIPPED when no
+# solver backend is available. Deselect explicitly with `-m "not openfoam"` (CI does).
+addopts = "-ra --strict-markers --import-mode=importlib"
+markers = [
+    "openfoam: needs a working OpenFOAM runner backend (skipped when none is available)",
+    "slow: long-running test (minutes)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["runs", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["geomcap"]

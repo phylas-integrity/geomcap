@@ -1,0 +1,202 @@
+<!doctype html>
+<!--
+  geomcap GLB viewer (owner: L6). Static page, no build step, no CDN, no network.
+  three.js r170 (npm three@0.170.0, MIT) is vendored under ./vendor/ (see
+  docs/decisions/L6.md L6-004 for source, hashes and licence).
+
+  Usage: browsers block ES modules and fetch() on file:// URLs, so serve this folder:
+      uv run python -m http.server 8000 -d examples
+  then open  http://localhost:8000/viewer.html?glb=<path-or-url-relative-to-examples>
+  or open viewer.html and pick / drop a .glb file.
+
+  Reads what geomcap.viz.gltf.write_glb writes: COLOR_0 (baked first field), custom
+  attributes _<NAME> (three's GLTFLoader lower-cases them to _<name>), and
+  asset.extras.geomcap {fields, color_field, color_range, colormap_stops}.
+  Coordinates are geomcap's (z = extrusion axis), so the camera uses z as "up".
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>geomcap GLB viewer</title>
+<style>
+  :root { --bg: #f4f4f2; --fg: #1d1d1b; --panel: rgba(255,255,255,0.92); --line: #c9c9c4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18181a; --fg: #e8e8e6; --panel: rgba(32,32,36,0.92); --line: #3a3a40; }
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+               font: 13px/1.4 system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; }
+  #panel { position: fixed; top: 12px; left: 12px; max-width: min(360px, calc(100vw - 48px));
+           background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           padding: 10px 12px; }
+  #panel h1 { font-size: 14px; margin: 0 0 6px; }
+  #panel label { display: block; margin: 6px 0 2px; }
+  #panel select, #panel input { width: 100%; box-sizing: border-box; }
+  #legend { margin-top: 8px; }
+  #bar { height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+  #ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  #status { margin-top: 6px; opacity: 0.8; word-break: break-all; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="panel">
+  <h1>geomcap GLB viewer</h1>
+  <label for="file">GLB file (or drop one on the page)</label>
+  <input id="file" type="file" accept=".glb,model/gltf-binary">
+  <label for="field">Colour by field</label>
+  <select id="field" disabled></select>
+  <div id="legend" hidden>
+    <div id="bar"></div>
+    <div id="ticks"><span id="tmin"></span><span id="tmax"></span></div>
+  </div>
+  <div id="status">No model loaded.</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const view = document.getElementById('view');
+const statusEl = document.getElementById('status');
+const fieldSel = document.getElementById('field');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 1e-4, 1e4);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.0));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(1, -1, 2);
+scene.add(sun);
+
+let current = null;   // { root, meta, meshes }
+
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function bgColor() {
+  return getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+}
+scene.background = new THREE.Color(bgColor());
+
+// Same piecewise-linear colormap as geomcap.viz.gltf (stops read from the file).
+function cmap(stops, t) {
+  t = Math.min(1, Math.max(0, t));
+  for (let i = 1; i < stops.length; i++) {
+    if (t <= stops[i][0]) {
+      const [t0, r0, g0, b0] = stops[i - 1], [t1, r1, g1, b1] = stops[i];
+      const s = t1 > t0 ? (t - t0) / (t1 - t0) : 0;
+      return [r0 + s * (r1 - r0), g0 + s * (g1 - g0), b0 + s * (b1 - b0)];
+    }
+  }
+  const l = stops[stops.length - 1];
+  return [l[1], l[2], l[3]];
+}
+
+function setLegend(stops, lo, hi) {
+  const css = stops.map(([t, r, g, b]) =>
+    `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)}) ${t * 100}%`);
+  document.getElementById('bar').style.background = `linear-gradient(to right, ${css.join(',')})`;
+  document.getElementById('tmin').textContent = lo.toPrecision(6);
+  document.getElementById('tmax').textContent = hi.toPrecision(6);
+  document.getElementById('legend').hidden = false;
+}
+
+function colourBy(index) {
+  const { meta, meshes } = current;
+  const f = meta.fields[index];
+  const stops = meta.colormap_stops;
+  const hiName = f.attribute.toLowerCase(), loName = f.residual_attribute.toLowerCase();
+  for (const m of meshes) {
+    const g = m.geometry;
+    const hi = g.getAttribute(hiName), lo = g.getAttribute(loName);
+    if (!hi) { statusEl.textContent = `attribute ${f.attribute} not found`; return; }
+    const n = hi.count, col = new Float32Array(n * 4);
+    const span = f.max > f.min ? f.max - f.min : 1;
+    for (let i = 0; i < n; i++) {
+      const v = hi.getX(i) + (lo ? lo.getX(i) : 0);
+      const c = f.max > f.min ? cmap(stops, (v - f.min) / span) : cmap(stops, 0.5);
+      col.set([c[0], c[1], c[2], 1], i * 4);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    m.material.vertexColors = true;
+    m.material.needsUpdate = true;
+  }
+  setLegend(stops, f.min, f.max);
+}
+
+function show(gltf, label) {
+  if (current) scene.remove(current.root);
+  const root = gltf.scene;
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) { o.material.side = THREE.DoubleSide; meshes.push(o); } });
+  const meta = (gltf.asset && gltf.asset.extras && gltf.asset.extras.geomcap) || null;
+  current = { root, meta, meshes };
+  scene.add(root);
+
+  const box = new THREE.Box3().setFromObject(root);
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const r = Math.max(size.length() / 2, 1e-6);
+  controls.target.copy(c);
+  camera.position.set(c.x + 0.6 * r, c.y - 1.8 * r, c.z + 1.2 * r);
+  camera.near = r / 1000; camera.far = r * 1000;
+  camera.updateProjectionMatrix();
+  controls.update();
+
+  fieldSel.innerHTML = '';
+  if (meta && meta.fields.length) {
+    meta.fields.forEach((f, i) => fieldSel.add(new Option(`${f.name} (${f.attribute})`, String(i))));
+    fieldSel.disabled = false;
+    fieldSel.value = '0';
+    setLegend(meta.colormap_stops, meta.color_range[0], meta.color_range[1]);
+  } else {
+    fieldSel.disabled = true;
+    document.getElementById('legend').hidden = true;
+  }
+  const n = meta ? `${meta.n_points} points, ${meta.n_triangles} triangles` : 'no geomcap extras';
+  statusEl.textContent = `${label}: ${n}`;
+}
+
+const loader = new GLTFLoader();
+function loadBuffer(buf, label) {
+  loader.parse(buf, '', (g) => show(g, label), (e) => { statusEl.textContent = `error: ${e}`; });
+}
+function loadFile(file) {
+  file.arrayBuffer().then((b) => loadBuffer(b, file.name));
+}
+
+fieldSel.addEventListener('change', () => colourBy(Number(fieldSel.value)));
+document.getElementById('file').addEventListener('change', (e) => {
+  if (e.target.files[0]) loadFile(e.target.files[0]);
+});
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+const url = new URLSearchParams(location.search).get('glb');
+if (url) {
+  fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+                           return r.arrayBuffer(); })
+            .then((b) => loadBuffer(b, url))
+            .catch((e) => { statusEl.textContent = `could not load ${url}: ${e}`; });
+}
+
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
