@@ -20,8 +20,8 @@ These conventions are frozen for 0.x. The normative text is [`CONTRACT.md`](CONT
 |---|---|
 | SDF `phi(x, theta)` | negative inside the solid, positive in fluid or void. It is the 2D signed distance of the x-y cross-section and ignores z (the SDF of the infinite extrusion). `x` may have shape `(..., 2)` or `(..., 3)`; the result has shape `x.shape[:-1]`. |
 | Indicator `chi` | `chi = 0.5 * (1 - tanh(phi / eps))`: 1 inside the solid, 0 outside. Default `eps = 1.5 h` for grid spacing `h` (`geomcap.diff.indicator.default_eps`). |
-| Normal `n` | `n = grad(phi) / |grad(phi)|`, pointing **from solid into fluid**. |
-| Boundary velocity `V` | `V[i, :, j] = dX_i / dtheta_j` for boundary point `X_i`. The normal velocity `V.n` is computed by an explicit route (`jax.jacfwd` of `boundary_points`) and an implicit route (`-(dphi/dtheta) / |grad phi|`), which agree to round-off. |
+| Normal `n` | `n = grad(phi) / norm(grad(phi))`, pointing **from solid into fluid**. |
+| Boundary velocity `V` | `V[i, :, j] = dX_i / dtheta_j` for boundary point `X_i`. The normal velocity `V.n` is computed by an explicit route (`jax.jacfwd` of `boundary_points`) and an implicit route (`-(dphi/dtheta) / norm(grad phi)`), which agree to round-off. |
 
 ## Patches
 

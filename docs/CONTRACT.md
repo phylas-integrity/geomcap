@@ -25,10 +25,10 @@ Contents: 1 conventions · 2 parameter spaces · 3 Geometry semantics · 4 patch
 | thickness | `DEFAULT_W = 0.01` m | `core/types.py` |
 | SDF sign | `phi < 0` inside the solid, `phi > 0` in fluid/void (`SDF_INSIDE_SIGN = -1`) | `core/types.py` |
 | indicator | `chi = 1` inside the solid, `0` outside (`CHI_INSIDE`, `CHI_OUTSIDE`) | `core/types.py` |
-| normal | `n = grad(phi)/|grad(phi)|`, from solid into fluid | `diff/velocity.py` |
+| normal | `n = grad(phi)/norm(grad(phi))`, from solid into fluid | `diff/velocity.py` |
 | patch names | `PATCH_NAMES = ("inlet", "outlet", "walls", "body", "front", "back")` | `core/types.py` |
 | theta | 1D float64 `jnp.ndarray`, ordering defined by the shape's `ParamSpace` | `core/params.py` |
-| arrays | `Array = jax.Array | np.ndarray` | `core/types.py` |
+| arrays | `Array`: `jax.Array` or `np.ndarray` (a type union) | `core/types.py` |
 | paths | `pathlib.Path` only; no hard-coded separators; `sys.executable` for subprocesses | all |
 | processes | multiprocessing uses spawn: guard entry points with `if __name__ == "__main__"`; <= 4 workers | all |
 | line endings | LF for all text, including every OpenFOAM dictionary (`.gitattributes`: `* text=auto eol=lf`); write files with `newline="\n"` | all |

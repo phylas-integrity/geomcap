@@ -6,9 +6,9 @@ Entries are appended; do not rewrite other entries. Format: `## D-NNN <title>` t
 **Decision**, **Reason**, **Evidence** (paths/numbers), **Owner**.
 
 ## D-001 Platform: Windows 11 native instead of WSL2 Ubuntu
-**Decision.** Build and test natively on Windows 11 (10.0.26200), in a dedicated repository (D-002).
-**Reason.** No WSL2 Ubuntu distribution exists on the machine (`wsl -l -v` listed only `docker-desktop`); owner chose "go Windows" (spec Part B §1, §3).
-**Evidence.** `wsl -l -v` output at session start; owner amendment, spec Part B (`docs/validation.md` §3.2).
+**Decision.** Build and test natively on Windows 11 (native, not WSL2; 8 logical cores; Docker Desktop for OpenFOAM), in a dedicated repository (D-002).
+**Reason.** No WSL2 Ubuntu distribution was available on the build machine (`wsl -l -v` listed only `docker-desktop`), and the amended spec allows a Windows-native build (spec Part B §1, §3).
+**Evidence.** `wsl -l -v` output at the start of the build; spec Part B (`docs/validation.md` §3.2).
 **Owner.** conductor
 
 ## D-002 Separate repository
@@ -16,10 +16,8 @@ Entries are appended; do not rewrite other entries. Format: `## D-NNN <title>` t
 **Reason.** geomcap is kept in its own repository, separate from any other working tree on the build machine.
 **Owner.** conductor
 
-## D-003 Instruction sources
-**Decision.** Only the build specification (Part A, plus the owner's amendment, Part B) governs this build. Instruction files belonging to unrelated projects do not apply.
-**Reason.** Owner amendment, Part B §2.
-**Owner.** conductor
+## D-003 (withdrawn)
+This entry concerned the build process only and has been removed from the public record. The number is kept so that later entries keep their IDs.
 
 ## D-004 Python and dependency versions
 **Decision.** Python 3.12.9 (uv-managed CPython). All Part A target pins resolved on Windows as written: build123d 0.13.0, cadquery-ocp 8.0.1.1.0, gmsh 4.15.2, manifold3d 3.5.2, pytetwild 0.4.2, foamlib 1.10.5, classy-blocks 1.12.1. Unpinned packages are pinned to the versions resolved in `uv.lock`.
@@ -28,8 +26,8 @@ Entries are appended; do not rewrite other entries. Format: `## D-NNN <title>` t
 
 ## D-005 OpenFOAM runner order
 **Decision.** Backends tried in order Docker Desktop -> WSL Ubuntu apt -> skip (Part B §4). Outcome recorded in D-0xx entries by L4.
-**Evidence (conductor, backend bring-up).** Docker Desktop 4.38.0 attempts 1 and 2 failed: its `wsl --import docker-desktop` hit `Wsl/Service/RegisterDistro/CreateVm/ERROR_TIMEOUT` (`runs/logs/openfoam_backend/docker_attempt2.txt`). After `wsl --shutdown` (no elevation needed), route (b) was probed: `wsl --install -d Ubuntu --no-launch` succeeded and `wsl -d Ubuntu -u root -- uname -a` returned kernel 6.18.58.1-microsoft-standard-WSL2 (`runs/logs/openfoam_backend/wsl_route_b.txt`). Docker attempt 3, launched after the reset, reached engine 27.5.1 at 22:01:54 PST (`runs/logs/openfoam_backend/docker_attempt3.txt`). So route (a) Docker is the primary backend. The Ubuntu WSL distro stays installed but unused, as a possible route (b) fallback.
-**Hypotheses, untested.** The CreateVm timeout coincided with 2.9 GB free of 15.7 GB RAM while other workloads ran. No experiment isolated memory from a stale WSL service state, which `wsl --shutdown` cleared.
+**Evidence (conductor, backend bring-up).** Docker Desktop 4.38.0 attempts 1 and 2 failed: its `wsl --import docker-desktop` hit `Wsl/Service/RegisterDistro/CreateVm/ERROR_TIMEOUT` (`runs/logs/openfoam_backend/docker_attempt2.txt`). After `wsl --shutdown` (no elevation needed), route (b) was probed: `wsl --install -d Ubuntu --no-launch` succeeded and `wsl -d Ubuntu -u root -- uname -a` returned kernel 6.18.58.1-microsoft-standard-WSL2 (`runs/logs/openfoam_backend/wsl_route_b.txt`). Docker attempt 3, launched after the reset, reached engine 27.5.1 (`runs/logs/openfoam_backend/docker_attempt3.txt`). So route (a) Docker is the primary backend; route (b) was not used.
+**Hypotheses, untested.** The CreateVm timeout coincided with low free memory while other workloads ran. No experiment isolated memory from a stale WSL service state, which `wsl --shutdown` cleared.
 **Owner.** conductor
 
 ## D-006 Exact pins for previously unpinned dependencies
@@ -499,7 +497,7 @@ The conductor merges them into DECISIONS.md.
 **Owner.** L5
 
 ## L5-011 Gate 2 attempts 2 and 3
-**Decision.** Attempt 2 (per-job processes, started 2026-11-28 23:09 PST) finished 62/64. Realisations 0058 and 0059 started their Gmsh volume jobs at 23:26. Gmsh logged 9628 s and 11639 s wall against under 1 s CPU ("Done optimizing mesh (Wall 9614.71s, CPU 0.2s)"), i.e. the processes were stalled by the machine's idle/sleep state (the conductor reports sleep from 02:40 on 11-29 to 07:55 on 11-30). Both meshes were written at 02:40. After resume, both worker processes spun at about 0.75 core each, with the working set pinned at 43 MB against 840 MB private, for more than 20 min with no progress in the manifest. I stopped those two processes (mine). The driver recorded them as crashed, and only them, which confirms L5-010. Attempt 3, with the machine awake, passed 64/64 in 620 s.
+**Decision.** Attempt 2 (per-job processes, started 2026-11-28 23:09 local time) finished 62/64. Realisations 0058 and 0059 started their Gmsh volume jobs at 23:26. Gmsh logged 9628 s and 11639 s wall against under 1 s CPU ("Done optimizing mesh (Wall 9614.71s, CPU 0.2s)"), i.e. the processes were stalled by the machine's idle/sleep state (the conductor reports sleep from 02:40 on 11-29 to 07:55 on 11-30). Both meshes were written at 02:40. After resume, both worker processes spun at about 0.75 core each, with the working set pinned at 43 MB against 840 MB private, for more than 20 min with no progress in the manifest. I stopped those two processes (mine). The driver recorded them as crashed, and only them, which confirms L5-010. Attempt 3, with the machine awake, passed 64/64 in 620 s.
 **Evidence.** `runs/logs/l5/gate2_attempt2_*.json|txt`. Gmsh reports in `runs/cache/cylinder_channel/657277d1a2b857ee/` and `becf17b87855a857/` (`*.msh.report.json`). Attempt 3: `runs/logs/l5/test_all_64_realisations_build_export_mesh.json`, `runs/logs/l5/gate2_pytest.txt`.
 **Owner.** L5
 

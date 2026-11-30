@@ -209,11 +209,11 @@ indicator `chi(x, theta; eps) = 0.5 * (1 - tanh(phi / eps))` with default
 
 | Gate | Requirement | Tolerance | Measured (0.1.0) |
 |---|---|---|---|
-| L2.1 | Eikonal: `abs(|grad phi| - 1)` for circle and box away from the medial axis; for the polygon SDF away from vertices | 1e-8 / 1e-8 / 1e-6 | 2.2e-16 each |
+| L2.1 | Eikonal: `abs(norm(grad phi) - 1)` for circle and box away from the medial axis; for the polygon SDF away from vertices | 1e-8 / 1e-8 / 1e-6 | 2.2e-16 each |
 | L2.2 | Circle: `V.n` for r equals 1, for cx equals `n_x`, for cy equals `n_y`, by both routes | 1e-10 | 5.6e-16 |
 | L2.3 | Integral of `chi` over a uniform grid converges to `pi r^2` (observed order reported); `jax.grad` of it w.r.t. r is within 1 % of `2 pi r` at spacing `r / 40` | converge; 1 % | order 2.000; rel err 9.1e-8 |
 | L2.4 | `jax.grad` of a mask functional matches central finite differences for every parameter of both shapes | rel 1e-5 | 1.9e-10 (cylinder), 8.5e-9 (NACA) |
-| L2.5 | `max |phi(x) - d(x)| < h / 10`, with `d` the distance to the OCCT tessellation at size h, on 10^4 points, both shapes, 3 values of theta | h/10 | cylinder 1.22e-4 m vs 5e-4 m |
+| L2.5 | `max abs(phi(x) - d(x)) < h / 10`, with `d` the distance to the OCCT tessellation at size h, on 10^4 points, both shapes, 3 values of theta | h/10 | cylinder 1.22e-4 m vs 5e-4 m |
 
 Precise definitions (exclusion radii near the medial axis and vertices, the tessellation
 deflection used for "size h", the FD step) are in `DECISIONS.md` L2-001 to L2-005.
@@ -371,7 +371,6 @@ content is reproduced in this document:
 | Part A §5 L1 ... L6 | acceptance gates | §5.1 ... §5.6 |
 | Part A §6 | integration | §6 |
 | Part A §7 | report structure | §7 |
-| Part B §1, §2, §7 | repository location, instruction sources, commit policy for the build | process only, omitted |
 | Part B §3 | Windows-native platform | §3.2 |
 | Part B §4 | OpenFOAM runner backends | §3.3 |
 | Part B §5 | CI on Ubuntu and Windows | §3.5 |

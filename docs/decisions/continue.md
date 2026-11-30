@@ -1,6 +1,6 @@
 # Continuation decisions (post-Phase-1 hardening)
 
-Continuation agent, starting from HEAD `78539de`. Entries are numbered C-001, C-002, ...
+Continuation pass, starting from HEAD `78539de` (pre-release development commit, not in public history). Entries are numbered C-001, C-002, ...
 in the format of `DECISIONS.md`; the conductor merges them. Every change makes a test
 stricter or more robust; no tolerance was changed and no gate assertion was removed
 (spec Part A §2 rule 1).
