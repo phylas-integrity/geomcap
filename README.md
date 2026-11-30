@@ -3,6 +3,17 @@
 [![CI](https://github.com/phylas-integrity/geomcap/actions/workflows/ci.yml/badge.svg)](https://github.com/phylas-integrity/geomcap/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![Docs](https://img.shields.io/badge/docs-site-blue.svg)](https://phylas-integrity.github.io/geomcap/)
+
+<p align="center">
+  <img src="docs/assets/img/pipeline.svg" alt="geomcap pipeline: shape parameters θ to an exact B-rep (STEP, STL), Gmsh meshes with tagged patches, OpenFOAM Route A (O-grid from θ) and Route B (snappyHexMesh from STL), 64-sample shape UQ and GLB output; a differentiable SDF, mask and boundary velocity in JAX feed external JAX solvers through bridges/cfdlab.py" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/assets/img/anim_shape_sweep.gif" alt="Sweeping the cylinder radius: the SDF and its zero level set, the smoothed mask near the wall, and C_D moving along its curve through 9 OpenFOAM solves" width="800">
+</p>
+
+<p align="center"><sub>Radius r swept over 49–51 mm. φ and χ are recomputed every frame with <code>geomcap.bridges.cfdlab</code>. The dots are the 9 converged OpenFOAM solves (Route A level 1); the moving marker is interpolated along their quadratic fit, not solved per frame. Data: <code>runs/logs/l4/test_cd_smoothness_in_radius.json</code>.</sub></p>
 
 **Parametric CAD to analysis-ready geometry, with shape-parameter uncertainty.**
 geomcap takes a vector of shape parameters θ and produces everything a simulation needs
@@ -11,21 +22,6 @@ and boundary velocity in pure JAX, tagged surface and volume meshes, a ready-to-
 case with force coefficients, Monte Carlo and first-order uncertainty estimates over
 manufacturing tolerances, and GLB files with per-vertex fields for viewing. It is validated
 end to end against the DFG 2D-1 cylinder benchmark, and every gate is an ordinary test.
-
-```mermaid
-flowchart LR
-    T["θ<br/>shape parameters"] --> B["exact B-rep<br/>build123d / OCCT<br/>STEP, STL"]
-    T --> S["SDF, mask χ,<br/>boundary velocity<br/>(pure JAX)"]
-    B -->|STEP| M["surface and volume meshes<br/>tagged patches<br/>(Gmsh worker, fTetWild)"]
-    T --> RA["Route A<br/>O-grid from θ<br/>(classy_blocks)"]
-    B -->|STL| RB["Route B<br/>snappyHexMesh"]
-    RA --> F["OpenFOAM case<br/>mesh, steady solve,<br/>C_D, C_L"]
-    RB --> F
-    F --> U["UQ<br/>64 Sobol realisations<br/>MC vs first order"]
-    M --> G["GLB<br/>per-vertex fields"]
-    F -->|wall p| G
-    S --> J["JAX solvers<br/>bridges/cfdlab.py"]
-```
 
 ## Features
 
@@ -186,6 +182,84 @@ Other gates (exact volumes to ≤ 1.3e-13 relative, Eikonal to 2.2e-16, mesh wat
 tagging, GLB round trip, shape gradient, jit/vmap) are listed with their tolerances in
 [docs/validation.md](docs/validation.md) and REPORT §1.
 
+## Results at a glance
+
+The figures are generated from build artefacts; the `runs/...` data paths in the captions refer to files the build wrote, which are not shipped in the repository. Regenerate with `scripts/visuals2d/` and `scripts/figures/`.
+
+<p align="center">
+  <img src="docs/assets/img/anim_uq_samples.gif" alt="The 64 Sobol realisations of the cylinder appear one by one while the C_D histogram builds up, ending with the Monte Carlo and first-order mean and standard deviation" width="800">
+</p>
+
+*Shape uncertainty: 64 Sobol realisations (outlines on 8 mm windows at the east and north points) and the C_D histogram, ending with Monte Carlo 5.5893 ± 0.0644 against first order 5.5888 ± 0.0648 (7 solves). Data: `runs/uq/materialise_summary.json`, `runs/uq/summary.json`.*
+
+![Pressure and velocity magnitude around the cylinder](docs/assets/img/fig_flow_field.png)
+
+*Pressure and |U| around the cylinder, Re = 20, Route A level 1 (8960 cells): C_D = 5.588796, C_L = 0.009622 after 414 iterations. Data: `runs/pipeline/case/` (fields, polyMesh, `geomcap_result.json`).*
+
+![C_D against cell count with the reference and Richardson values](docs/assets/img/fig_mesh_convergence.png)
+
+*Mesh convergence of Route A: C_D falls monotonically from 5.595243 to 5.584499 over 2240–35840 cells; Richardson 5.575901 against the reference 5.5795. Data: `runs/logs/l4/test_route_a_monotone_convergence.json`.*
+
+![C_D histogram with Monte Carlo and first-order estimates](docs/assets/img/fig_uq_histogram.png)
+
+*C_D over 64 realisations: the first-order std 0.064795 lies inside the Monte Carlo 95 % interval [0.053125, 0.073301]. Data: `runs/uq/summary.json`.*
+
+![First-order variance contributions per parameter](docs/assets/img/fig_uq_variance.png)
+
+*First-order variance contributions: r carries 99.17 %, cx 0.83 %, cy 0.0001 % (∂C_D/∂r = 129.118 per metre). Data: `runs/uq/summary.json`.*
+
+![SDF and smoothed mask for both reference shapes](docs/assets/img/fig_sdf_mask.png)
+
+*Signed distance φ and smoothed mask χ = ½(1 − tanh(φ/ε)) for `CylinderChannel` and `Naca4` (NACA 2412), with ε = 1.5h. Data: recomputed with `geomcap.bridges.cfdlab` (`scripts/figures/fig_sdf_mask.py`).*
+
+![Normal shape velocity for each shape parameter](docs/assets/img/fig_shape_velocity.png)
+
+*Normal shape velocity V·n = (∂X/∂θ)·n on the boundary for every θ component of both shapes. Data: recomputed with `geomcap.bridges.cfdlab.boundary_velocity` (`scripts/figures/fig_shape_velocity.py`).*
+
+![Route A structured O-grid around the cylinder](docs/assets/img/fig_mesh_route_a.png)
+
+*Route A structured O-grid (classy_blocks), level 1, 8960 cells with one layer in z: same block topology for every θ. Data: `runs/pipeline/case/constant/polyMesh`.*
+
+## 3D views
+
+Every view is rendered from artefacts this build wrote to disk (meshes, OpenFOAM fields, the UQ summary) or rebuilt through the geomcap API. The `runs/...` sources in the captions are build artefacts and are not shipped in the repository. Regenerate with `uv run python scripts/visuals3d/make_all.py` (PyVista/VTK off-screen). Where the 10 mm extrusion thickness is drawn exaggerated, the factor is given in the caption.
+
+![CylinderChannel fluid domain coloured by boundary patch](docs/assets/img/3d_channel_patches.png)
+
+*CylinderChannel fluid domain with every boundary patch (inlet, outlet, walls, body, front, back), front cut away upstream and thickness drawn x10. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Rotating view of the channel patches and surface mesh around the cylinder.](docs/assets/img/anim_channel_orbit.gif)
+
+*Orbit around the cylinder region: boundary triangles by patch, front removed upstream of the axis, thickness drawn x4. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Gmsh tetrahedral mesh cut away at the cylinder](docs/assets/img/3d_tet_cutaway.png)
+
+*Gmsh tet mesh (405,625 tets) around the cylinder with one quadrant cut away, thickness drawn x4. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Route A hex O-grid around the cylinder](docs/assets/img/3d_route_a_mesh.png)
+
+*Route A blockMesh O-grid (8,960 hex cells, one cell through the thickness), read back with VTK's OpenFOAM reader. Source: `runs/pipeline/case/constant/polyMesh`.*
+
+![Pressure on the cylinder with velocity magnitude and streamlines](docs/assets/img/3d_pressure_body.png)
+
+*Kinematic pressure on the cylinder wall, |U| on the back plane and mid-plane streamlines from the Route A simpleFoam run at iteration 400. Source: `runs/pipeline/case/400/p`, `runs/pipeline/case/400/U`.*
+
+![Rotating view of the cylinder coloured by pressure with the flow plane.](docs/assets/img/anim_pressure_orbit.gif)
+
+*Orbit around the cylinder coloured by pressure, with the |U| plane and streamlines. Source: `runs/pipeline/case/400/`.*
+
+![NACA 2412 extruded solid](docs/assets/img/3d_naca_solid.png)
+
+*NACA 2412 extruded solid built by `Naca4().to_stl`, thickness drawn x10. Source: `geomcap/shapes/naca4.py`.*
+
+![Route B snappyHexMesh around the NACA 2412](docs/assets/img/3d_naca_snappy.png)
+
+*Route B snappyHexMesh around the airfoil, cropped to the near field, thickness drawn x10. Source: `runs/test/l4/gate/mesh_B_L1/constant/polyMesh`.*
+
+![Geometric spread of the 64 UQ realisations](docs/assets/img/3d_uq_overlay.png)
+
+*The 64 UQ realisation cylinders, stacked along z in id order, with deviations from the nominal theta drawn x12 and radius in colour. Source: `runs/uq/materialise_summary.json`.*
+
 ## Conventions
 
 | Item | Rule |
@@ -218,7 +292,10 @@ tests/          contract/ plus one directory per subpackage (acceptance gates an
 examples/       run_pipeline.py, run_uq.py, viewer.html, vendor/ (three.js r170)
 tools/          gen_licenses.py
 docs/           architecture, conventions, bridge API, OpenFOAM backend, validation,
-                CONTRACT.md, decisions/
+                CONTRACT.md, decisions/; docs-site pages, demos/ and assets/ (figures,
+                README images, GLB models)
+scripts/        figures/, visuals2d/, visuals3d/: regenerate the site and README media
+mkdocs.yml      docs site (MkDocs Material), deployed to GitHub Pages
 REPORT.md       validation report for 0.1.0
 DECISIONS.md    every judgement call and deviation, with reason and evidence
 ```

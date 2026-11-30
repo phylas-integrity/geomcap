@@ -127,3 +127,55 @@ sources. A figure whose input under `runs/` is missing is skipped and marked
 `missing-data` there; nothing is drawn from invented data. Colours follow one palette:
 blue/orange/aqua for categories, a one-hue blue (or orange) ramp for magnitudes, and a
 blue–grey–red diverging map for signed quantities.
+
+## Animations
+
+The `runs/...` sources below are build artefacts and are not shipped in the repository.
+
+![Sweeping the cylinder radius: SDF, mask and C_D](assets/img/anim_shape_sweep.gif)
+
+*Radius r swept over 49–51 mm: φ and χ recomputed per frame with `geomcap.bridges.cfdlab`; the dots are the 9 converged OpenFOAM solves (Route A level 1), the moving marker is interpolated along their quadratic fit. Data: `runs/logs/l4/test_cd_smoothness_in_radius.json` (`scripts/visuals2d/anim_shape_sweep.py`).*
+
+![The 64 Sobol realisations and the C_D histogram](assets/img/anim_uq_samples.gif)
+
+*The 64 Sobol realisations and the C_D histogram building up, ending with Monte Carlo 5.5893 ± 0.0644 against first order 5.5888 ± 0.0648. Data: `runs/uq/materialise_summary.json`, `runs/uq/summary.json` (`scripts/visuals2d/anim_uq_samples.py`).*
+
+## 3D views
+
+Rendered off-screen with PyVista/VTK (`uv run python scripts/visuals3d/make_all.py`).
+
+![CylinderChannel fluid domain coloured by boundary patch](assets/img/3d_channel_patches.png)
+
+*CylinderChannel fluid domain with every boundary patch (inlet, outlet, walls, body, front, back), front cut away upstream and thickness drawn x10. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Rotating view of the channel patches and surface mesh around the cylinder.](assets/img/anim_channel_orbit.gif)
+
+*Orbit around the cylinder region: boundary triangles by patch, front removed upstream of the axis, thickness drawn x4. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Gmsh tetrahedral mesh cut away at the cylinder](assets/img/3d_tet_cutaway.png)
+
+*Gmsh tet mesh (405,625 tets) around the cylinder with one quadrant cut away, thickness drawn x4. Source: `runs/pipeline/fluid_volume.msh`.*
+
+![Route A hex O-grid around the cylinder](assets/img/3d_route_a_mesh.png)
+
+*Route A blockMesh O-grid (8,960 hex cells, one cell through the thickness), read back with VTK's OpenFOAM reader. Source: `runs/pipeline/case/constant/polyMesh`.*
+
+![Pressure on the cylinder with velocity magnitude and streamlines](assets/img/3d_pressure_body.png)
+
+*Kinematic pressure on the cylinder wall, |U| on the back plane and mid-plane streamlines from the Route A simpleFoam run at iteration 400. Source: `runs/pipeline/case/400/p`, `runs/pipeline/case/400/U`.*
+
+![Rotating view of the cylinder coloured by pressure with the flow plane.](assets/img/anim_pressure_orbit.gif)
+
+*Orbit around the cylinder coloured by pressure, with the |U| plane and streamlines. Source: `runs/pipeline/case/400/`.*
+
+![NACA 2412 extruded solid](assets/img/3d_naca_solid.png)
+
+*NACA 2412 extruded solid built by `Naca4().to_stl`, thickness drawn x10. Source: `geomcap/shapes/naca4.py`.*
+
+![Route B snappyHexMesh around the NACA 2412](assets/img/3d_naca_snappy.png)
+
+*Route B snappyHexMesh around the airfoil, cropped to the near field, thickness drawn x10. Source: `runs/test/l4/gate/mesh_B_L1/constant/polyMesh`.*
+
+![Geometric spread of the 64 UQ realisations](assets/img/3d_uq_overlay.png)
+
+*The 64 UQ realisation cylinders, stacked along z in id order, with deviations from the nominal theta drawn x12 and radius in colour. Source: `runs/uq/materialise_summary.json`.*
