@@ -16,10 +16,14 @@ end to end against the DFG 2D-1 cylinder benchmark, and every gate is an ordinar
 flowchart LR
     T["θ<br/>shape parameters"] --> B["exact B-rep<br/>build123d / OCCT<br/>STEP, STL"]
     T --> S["SDF, mask χ,<br/>boundary velocity<br/>(pure JAX)"]
-    B --> M["surface and volume meshes<br/>tagged patches<br/>(Gmsh worker, fTetWild)"]
-    M --> F["OpenFOAM case<br/>mesh, steady solve,<br/>C_D, C_L"]
+    B -->|STEP| M["surface and volume meshes<br/>tagged patches<br/>(Gmsh worker, fTetWild)"]
+    T --> RA["Route A<br/>O-grid from θ<br/>(classy_blocks)"]
+    B -->|STL| RB["Route B<br/>snappyHexMesh"]
+    RA --> F["OpenFOAM case<br/>mesh, steady solve,<br/>C_D, C_L"]
+    RB --> F
     F --> U["UQ<br/>64 Sobol realisations<br/>MC vs first order"]
-    F --> G["GLB<br/>per-vertex fields"]
+    M --> G["GLB<br/>per-vertex fields"]
+    F -->|wall p| G
     S --> J["JAX solvers<br/>bridges/cfdlab.py"]
 ```
 
@@ -74,6 +78,9 @@ for the runner backends, environment variables and Windows notes.
 uv run python examples/run_pipeline.py     # whole chain at nominal θ -> runs/pipeline/
 uv run python examples/run_uq.py           # 64-realisation UQ study  -> runs/uq/
 ```
+
+`run_uq.py` needs OpenFOAM (the Docker image above) for its solves, and matplotlib for the
+histogram: install it with `uv sync --group examples`.
 
 **`run_pipeline.py`** runs `CylinderChannel` (DFG 2D-1) at nominal θ and writes
 `runs/pipeline/`: STEP of the solid and fluid, STL, a Gmsh surface mesh and fluid tet mesh,
@@ -140,7 +147,9 @@ In a real solver, `g` is the shape-derivative density of your objective sampled 
 All numbers below are copied from [REPORT.md](REPORT.md) (§1 and §3), which cites the log
 file each one was read from. They were produced with OpenFOAM v2512 (openfoam.com) in Docker
 and independently re-derived from the logs in a clean clone (REPORT §6: 232 tests passed,
-0 failed, 0 skipped).
+0 failed, 0 skipped, at the independent verification). CI currently runs 245 non-OpenFOAM
+tests per OS, all passing on ubuntu-latest and windows-latest
+([run 46490403079](https://github.com/phylas-integrity/geomcap/actions/runs/46490403079)).
 
 **DFG 2D-1 at nominal θ = (0.2, 0.2, 0.05), Route A, finest level, against Schäfer et al.
 (1996):**
@@ -173,7 +182,7 @@ The first-order std lies inside the Monte Carlo bootstrap interval (difference 4
 0.67 %). The radius carries 99.17 % of the first-order variance (∂C_D/∂r = 129.118 per
 metre), cx 0.83 % and cy 0.0001 %.
 
-Other gates (exact volumes to 1e-13, Eikonal to 2.2e-16, mesh watertightness and patch
+Other gates (exact volumes to ≤ 1.3e-13 relative, Eikonal to 2.2e-16, mesh watertightness and patch
 tagging, GLB round trip, shape gradient, jit/vmap) are listed with their tolerances in
 [docs/validation.md](docs/validation.md) and REPORT §1.
 
@@ -185,7 +194,7 @@ tagging, GLB round trip, shape gradient, jit/vmap) are listed with their toleran
 | Axes | right-handed; 2D problems in x-y, extruded along +z from `z = 0` (`back`) to `z = w` (`front`), `w = 0.01` m |
 | SDF sign | `φ < 0` inside the solid, `φ > 0` in fluid or void; 2D distance of the x-y section |
 | Indicator | `χ = 0.5 (1 - tanh(φ / ε))`: 1 in the solid, 0 outside; default `ε = 1.5 h` |
-| Normal | `n = ∇φ / |∇φ|`, from solid into fluid |
+| Normal | `n = ∇φ / ‖∇φ‖`, from solid into fluid |
 | Patches | `inlet`, `outlet`, `walls`, `body`, `front`, `back` (Gmsh physical tags 1 to 6; volume 100) |
 | `CylinderChannel` θ | `(cx, cy, r)`, nominal `(0.2, 0.2, 0.05)` m |
 | `Naca4` θ | `(m, p, t, alpha)`, nominal NACA 2412 `(0.02, 0.4, 0.12, 0.0)`; alpha in rad, nose up, about the quarter chord |
