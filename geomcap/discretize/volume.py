@@ -31,6 +31,7 @@ from __future__ import annotations
 import contextlib
 import json
 import math
+import os
 import tempfile
 from pathlib import Path
 
@@ -40,6 +41,7 @@ from geomcap.core.mesh import Mesh, PatchRule, classify_face, read_mesh
 from geomcap.core.types import UNTAGGED
 from geomcap.discretize.mesh_util import (
     MeshingError,
+    atomic_replace,
     compact,
     default_out_path,
     row_key_bytes,
@@ -92,7 +94,10 @@ def _assemble(points, tets, patch_faces: dict[str, np.ndarray], rules=(),
 def _write_route(out: Path, info: dict) -> None:
     p = Path(str(out) + ".route.json")
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(info, indent=1, default=str), encoding="utf-8", newline="\n")
+    # atomic: concurrent jobs for the same ``out`` never expose a half-written file
+    tmp = p.with_name(f".{p.name}.{os.getpid()}-{os.urandom(4).hex()}.tmp")
+    tmp.write_text(json.dumps(info, indent=1, default=str), encoding="utf-8", newline="\n")
+    atomic_replace(tmp, p)
 
 
 def volume_mesh(step_path, h: float, kind: str = "tet", patch_rules=(), *, out_path=None,

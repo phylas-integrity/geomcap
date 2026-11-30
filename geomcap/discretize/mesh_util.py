@@ -50,31 +50,62 @@ def default_out_path(step_path: Path, h: float, dim: int, rules: Sequence[PatchR
     return root / "cache" / "l3" / pkey / name
 
 
+def _unlink_quietly(*paths: Path) -> None:
+    for p in paths:
+        try:
+            p.unlink()
+        except OSError:
+            pass
+
+
+def atomic_replace(src: Path, dst: Path) -> None:
+    """``os.replace``; on Windows a destination held open by a concurrent reader cannot be
+    replaced. ``dst`` only ever appears through a completed replace, so an existing ``dst``
+    is a finished result of the same job and is kept."""
+    try:
+        os.replace(src, dst)
+    except PermissionError:
+        if not dst.exists():
+            raise
+
+
 def run_worker(step_path, out_path: Path, dim: int, h: float, *, h_min: float | None = None,
                patch_rules: Sequence[PatchRule] = (), timeout: float = 600.0,
                **extra) -> dict:
     """Run one Gmsh job in a subprocess and return its report. Raises ``MeshingError`` when
-    the worker exits non-zero or times out."""
+    the worker exits non-zero or times out.
+
+    The worker writes to a private temporary name next to ``out_path``; the mesh is moved
+    into place with ``os.replace`` only on success. Concurrent jobs for the same
+    ``out_path`` (for example two pytest-xdist workers meshing the same cached STEP)
+    therefore never read a half-written file."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    job = {"step": str(Path(step_path).resolve()), "out": str(out_path.resolve()),
+    tmp_out = out_path.with_name(
+        f".{out_path.stem}.{os.getpid()}-{os.urandom(4).hex()}.tmp{out_path.suffix}")
+    job = {"step": str(Path(step_path).resolve()), "out": str(tmp_out.resolve()),
            "dim": int(dim), "h": float(h), "h_min": None if h_min is None else float(h_min),
            "kind": "tet", "patch_rules": [r.to_dict() for r in patch_rules], **extra}
-    job_path = Path(str(out_path) + ".job.json")
+    job_path = Path(str(tmp_out) + ".job.json")
     job_path.write_text(json.dumps(job, indent=1), encoding="utf-8", newline="\n")
+    tmp_report = Path(str(tmp_out) + ".report.json")
     report_path = Path(str(out_path) + ".report.json")
-    if report_path.exists():
-        report_path.unlink()
     env = dict(os.environ)
     env.setdefault("PYTHONIOENCODING", "utf-8")
     try:
         proc = subprocess.run([sys.executable, "-m", WORKER_MODULE, "--job", str(job_path)],
                               capture_output=True, text=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as exc:
+        _unlink_quietly(tmp_out, tmp_report, job_path)
         raise MeshingError(f"gmsh worker timed out after {timeout} s",
                            {"ok": False, "error": "timeout", "job": job}) from exc
-    report = (json.loads(report_path.read_text(encoding="utf-8"))
-              if report_path.exists() else {"ok": False, "error": "no report written"})
+    report = (json.loads(tmp_report.read_text(encoding="utf-8"))
+              if tmp_report.exists() else {"ok": False, "error": "no report written"})
+    if tmp_report.exists():
+        atomic_replace(tmp_report, report_path)
+    if proc.returncode == 0 and report.get("ok"):
+        atomic_replace(tmp_out, out_path)
+    _unlink_quietly(tmp_out, tmp_report, job_path)
     report["returncode"] = proc.returncode
     report["stderr_tail"] = proc.stderr[-4000:]
     if proc.returncode != 0 or not report.get("ok"):
