@@ -52,7 +52,8 @@ tetrahedron cut by the mid-plane z = w/2 = 0.005 m. Data: `runs/pipeline/fluid_v
 ![Route B snappyHexMesh mesh](assets/figures/mesh_route_b.png)
 
 **Route B snappyHexMesh mesh around NACA 2412 (level 1, 2769 cells).** Meshed from the STL
-and `checkMesh`-clean; Route B is not solved (see the [report](build-report.md)). Data:
+and `checkMesh`-clean. The 0.1.0 gates do not solve Route B; the
+[CFD accuracy study](studies/cfd-accuracy.md) does. Data:
 `runs/test/l4/gate/mesh_B_L1/constant/polyMesh` and
 `runs/test/l4/gate/mesh_B_L1/geomcap_case.json` (`scripts/figures/fig_mesh_route_b.py`).
 [PNG](assets/figures/mesh_route_b.png)

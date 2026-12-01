@@ -446,6 +446,11 @@ The conductor merges them into DECISIONS.md.
 **Reason.** The seed had to be fixed before first use (spec rule 7). 1729 was chosen arbitrarily before any result was seen. It was never tuned against a gate.
 **Evidence.** `tests/l5_uq/test_sampling.py::test_sobol_is_deterministic_and_seeded`, `::test_sobol_points_are_prefix_of_larger_draw`.
 **Owner.** L5
+**Correction (2026-12-01).** "Owen scrambling" above is wrong. scipy 1.18.1
+`qmc.Sobol(scramble=True)` applies a left linear matrix scramble followed by a digital random
+shift (LMS+shift, Matoušek 1998), as its docstring states ("If True, use LMS+shift
+scrambling"); scipy's Halton sampler is the one that uses Owen scrambling. The sampler, the
+seed and every point are unchanged; only the name was wrong. See also theory book ch. 7.2.
 
 ## L5-002 No ISO 2768 tables
 **Decision.** `priors.py` builds priors only from explicit per-parameter tolerances that the caller passes (`sigma` for the normal and truncated normal, `tol` for the uniform). It embeds no ISO 2768 general-tolerance table or any other table, and has no tolerance-class API.
