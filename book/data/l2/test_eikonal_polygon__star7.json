@@ -1,0 +1,11 @@
+{
+  "test": "tests/l2_diff/test_gate_eikonal.py::test_eikonal_polygon[star7]",
+  "measured_max_abs": 2.220446049250313e-16,
+  "tolerance": 1e-06,
+  "passed": true,
+  "n_points": 9998,
+  "n_excluded": 2,
+  "n_vertices": 14,
+  "exclusion": "distance to nearest vertex < 1e-3",
+  "seed": 2
+}
