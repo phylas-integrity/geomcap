@@ -1,0 +1,29 @@
+# Local hooks: `uvx pre-commit install` once, then they run on every commit.
+# Run everything by hand with `uvx pre-commit run --all-files`.
+#
+# ruff-format is a manual-stage hook: the codebase is not ruff-formatted yet, and a
+# repository-wide reformat is deferred (docs/decisions/hygiene.md). Run it on the files you
+# touch with `uvx pre-commit run ruff-format --hook-stage manual --files <paths>`.
+#
+# The ruff revision matches the ruff pin in pyproject.toml's dev group; bump both together.
+default_install_hook_types: [pre-commit]
+# Vendored third-party files and generated artefacts (figures, frames, models) are left as
+# their generators wrote them.
+exclude: ^(docs/demos/vendor/|docs/assets/javascripts/vendor/|examples/vendor/|docs/assets/(figures|img|models)/|docs/demos/frames2d\.json$)
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+        stages: [manual]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+        # mkdocs.yml uses the !!python/name tag for the mermaid fence
+        args: [--unsafe]
+      - id: check-added-large-files
+        args: [--maxkb=5120]

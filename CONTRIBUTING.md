@@ -16,6 +16,18 @@ uv sync --locked --group examples   # optional: adds matplotlib for examples/run
 uv run pytest tests/contract -q
 ```
 
+Optional git hooks (ruff check, end-of-file and trailing-whitespace fixes, YAML check, a
+5 MB limit on added files) are configured in `.pre-commit-config.yaml`:
+
+```bash
+uvx pre-commit install             # once per clone
+uvx pre-commit run --all-files     # run every hook by hand
+```
+
+`ruff format` is not applied to the codebase yet, so its hook only runs on request:
+`uvx pre-commit run ruff-format --hook-stage manual --files <paths>`
+(`docs/decisions/hygiene.md`, H-002).
+
 `uv sync --locked` fails if `pyproject.toml` and `uv.lock` disagree; that is deliberate.
 Every dependency is pinned with `==`. If you need a new dependency or a version change:
 
