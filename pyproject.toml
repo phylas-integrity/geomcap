@@ -31,7 +31,7 @@ dependencies = [
     "gmsh==4.15.2",
     "manifold3d==3.5.2",
     "pytetwild==0.4.2",
-    "foamlib==1.10.5",
+    "foamlib==1.10.6",
     "classy-blocks==1.12.1",
     "jax==0.12.1",
     "jaxlib==0.12.1",
