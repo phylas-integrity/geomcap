@@ -81,7 +81,7 @@ geo.space.unpack(theta)        # dict of 0-d float64 arrays: cx 0.2, cy 0.2, r 0
 | Inlet | `U(y) = 4 * 0.3 * y * (0.41 - y) / 0.41**2`, `U_MAX = 0.3`, `U_MEAN = 0.2` |
 | `D_REF`, `RE` | 0.1 m, 20 |
 | Coefficients | `C = 2 F / (rho * U_mean^2 * D)` per unit depth |
-| `CD_REF`, `CL_REF` | 5.5795, 0.0106 (Schäfer et al. 1996) |
+| `CD_REF`, `CL_REF` | 5.5795, 0.0106: the FeatFlow DFG 2D-1 reference values (C_D = 5.57953523384, C_L = 0.010618948146, computed with high-order spectral methods by Nabh, Heidelberg preprint 42/98, 1998) rounded to four decimals ([FeatFlow benchmark page](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html)); the benchmark is defined in Schäfer et al. 1996 |
 
 ## Mesh files
 

@@ -32,7 +32,7 @@ from _common import (  # noqa: E402
 ROOT = HERE.parents[2]
 STUDY = ROOT / "runs" / "studies" / "cfd"
 OUT = ROOT / "docs" / "assets" / "img"
-REF_CD, REF_BAND = 5.5795, (5.57, 5.59)
+REF_CD = 5.5795  # FeatFlow DFG 2D-1 reference, rounded (docs/conventions.md)
 
 
 def _load(name: str):
@@ -61,10 +61,9 @@ def fig_refinement() -> str | None:
     cd = np.array([r["C_D"] for r in rows])
     fig, ax = plt.subplots(figsize=(7.6, 4.6), layout="constrained")
     ax.grid(axis="y", color=GRID, zorder=0)
-    ax.axhspan(*REF_BAND, color=ORANGE, alpha=0.10, lw=0, zorder=0)
     ax.axhline(REF_CD, color=ORANGE, lw=2, zorder=1)
-    ax.text(n[0] / 1.4, REF_CD, f" reference {REF_CD}\n band [{REF_BAND[0]}, {REF_BAND[1]}]",
-            color=INK, fontsize=8, va="center")
+    ax.text(n[0] / 1.4, REF_CD + 0.0003, f" reference {REF_CD}", color=INK, fontsize=8,
+            va="bottom")
     last = [t for t in d["triplets_C_D"] if t.get("richardson") is not None]
     if last:
         t = last[-1]
@@ -89,8 +88,8 @@ def fig_refinement() -> str | None:
     ax.set_ylabel("C_D")
     ax.legend(loc="upper right", fontsize=8)
     ax.set_title("DFG 2D-1 C_D under refinement (ratio 2), nominal θ")
-    fig.text(0.0, -0.02, "Data: runs/studies/cfd/refinement.json. Reference: Schäfer & "
-             "Turek (1996).", fontsize=7, color=INK2)
+    fig.text(0.0, -0.02, "Data: runs/studies/cfd/refinement.json. Reference: FeatFlow "
+             "DFG 2D-1 value, rounded.", fontsize=7, color=INK2)
     return _save(fig, "refinement")
 
 

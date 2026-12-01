@@ -60,6 +60,12 @@ Planned as 0.2.0. No v0.1.0 default, gate or tolerance changed.
 ### Documentation
 
 - L5-001 correction: scipy's scrambled Sobol uses LMS+shift, not Owen scrambling.
+- Reference values: C_D = 5.5795 and C_L = 0.0106 are attributed to the FeatFlow DFG 2D-1
+  values (Nabh 1998, rounded) instead of Schäfer et al. (1996), which defines the benchmark
+  but whose attribution of these digits was not verified. Values and gates unchanged.
+- L6-001 correction: float32 positions meet the 1e-6 gate within 32 m of the origin per
+  coordinate, not only 8 m. L4: the `bounded` keyword is ruled out as a cause of the low
+  order.
 - REPORT §5 hypotheses on the low order, the openfoam.org dictionaries and the sliver tets
   are resolved by the CFD study; §4 deviation 12 notes that Route B is solved.
 - Notes on the conservative bootstrap interval for the std, the `ddof=1` bias on a Sobol

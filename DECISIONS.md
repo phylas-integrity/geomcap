@@ -427,6 +427,13 @@ lane's own `routeA_L2` case kept running without a host driver. L4 killed that p
 * The low observed order of C_D convergence (0.58 over levels 0-2) may come from the
   `bounded` linearUpwind convection scheme or the corner cells of the O-grid; not
   investigated. Richardson value 5.5759 (0.06% below the reference).
+  **Update (2026-12-01).** Both were tested after release in the CFD accuracy study
+  (`docs/decisions/cfd-accuracy.md` CFD-004, `docs/studies/cfd-accuracy.md`): dropping
+  `bounded` changes C_D by at most 1e-12, so it is ruled out; the convection scheme as such
+  is ruled out too (the central-differencing and default solutions converge to a common
+  limit). Level 3 raises the observed order to 0.829 (levels 1-3), so levels 0-2 are
+  pre-asymptotic. The corner cells were not tested separately; the O-grid effect that was
+  measured is the downstream grading (g_d = 1 shifts level-1 C_D by -0.006788).
 * The quadratic-fit residual in the smoothness test (max 4.0e-6) may be dominated by the
   8-decimal vertex rounding of classy_blocks' blockMeshDict writer (1e-8 m in r times
   dC_D/dr = 129 per m is ~1.3e-6); not tested.
@@ -543,6 +550,11 @@ p ~ 1e5 Pa misses the 1e-6 gate: measured 3.8e-3 for p and 1.5e-5 for T ~ 300.
 Limit: positions keep float32 rounding (7.4e-9 m measured at coordinates up to 0.25 m).
 Since |x| <= 8 m keeps the half-ulp under 4.8e-7, the 1e-6 geometry gate holds for
 geometries within about 8 m of the origin.
+**Correction (2026-12-01).** The bound holds further out than stated. Per coordinate, float32
+rounding of |x| in [2^k, 2^(k+1)) errs by at most 2^(k-24) m, which is below 1e-6 m for
+k <= 4, i.e. for |x| < 32 m (2^-20, about 9.5e-7 m), and above it from 32 m on (2^-19, about
+1.9e-6 m). The geometry gate therefore holds within 32 m of the origin; 8 m (bound 4.8e-7 m)
+is a conservative statement of the same limit (theory book ch. VIII.1).
 **Owner.** L6
 
 ## L6-002 trimesh reload: `process=False`; custom attributes do round-trip

@@ -38,6 +38,9 @@ U_MAX: float = 0.3
 U_MEAN: float = 0.2
 D_REF: float = 0.1
 RE: float = U_MEAN * D_REF / NU  # 20
+#: Reference values: the FeatFlow DFG 2D-1 values C_D = 5.57953523384, C_L = 0.010618948146
+#: (high-order spectral computations, Nabh 1998) rounded to four decimals; see
+#: docs/conventions.md. The benchmark itself is defined in Schaefer et al. (1996).
 CD_REF: float = 5.5795
 CL_REF: float = 0.0106
 

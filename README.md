@@ -149,8 +149,9 @@ and independently re-derived from the logs in a clean clone (REPORT §6: 232 tes
 tests per OS, all passing on ubuntu-latest and windows-latest
 ([run 46490403079](https://github.com/phylas-integrity/geomcap/actions/runs/46490403079)).
 
-**DFG 2D-1 at nominal θ = (0.2, 0.2, 0.05), Route A, finest level, against Schäfer et al.
-(1996):**
+**DFG 2D-1 at nominal θ = (0.2, 0.2, 0.05), Route A, finest level.** The benchmark is
+defined in Schäfer et al. (1996). The reference values 5.5795 and 0.0106 are
+the FeatFlow DFG 2D-1 reference values (C_D = 5.57953523384, C_L = 0.010618948146, computed with high-order spectral methods by Nabh, Heidelberg preprint 42/98, 1998) rounded to four decimals ([FeatFlow benchmark page](https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html)):
 
 | Quantity | geomcap | Reference | Absolute error | Gate |
 |---|---|---|---|---|
@@ -165,7 +166,7 @@ tests per OS, all passing on ubuntu-latest and windows-latest
 | 1 | 8960 | 5.588796 | 0.009622 | 414 |
 | 2 | 35840 | 5.584499 | 0.010277 | 846 |
 | Richardson (ratio 2, observed order 0.585) | | 5.575901 | | |
-| Reference (Schäfer and Turek) | | 5.5795 | 0.0106 | |
+| Reference (FeatFlow, rounded) | | 5.5795 | 0.0106 | |
 
 C_D decreases monotonically. The Richardson value is 0.0036 below the reference (0.064 %).
 
@@ -369,8 +370,8 @@ upstream licence text).
 - The pytetwild fallback mesh for open surfaces has valid tets (all volumes > 0, the gate),
   but its boundary is not guaranteed watertight: in the gate-5 case it has 4 non-manifold
   edges near the open face (REPORT §6b).
-- GLB positions are float32 (glTF has no float64), so the 1e-6 geometry guarantee holds only
-  within about 8 m of the origin.
+- GLB positions are float32 (glTF has no float64), so the 1e-6 geometry guarantee holds per
+  coordinate only within 32 m of the origin (theory book ch. VIII.1; L6-001 said 8 m).
 - `examples/viewer.html` has been checked statically only, not in a browser. The docs-site
   3D demo viewer has been rendered in headless Chrome.
 
