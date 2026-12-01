@@ -23,6 +23,13 @@ Optional keys added by L3:
     "algorithm": int         # Gmsh Mesh.Algorithm (2D), default 6 (Frontal-Delaunay)
     "algorithm3d": int       # Gmsh Mesh.Algorithm3D, default 1 (Delaunay)
 
+Optional opt-in keys (CFD accuracy study, ``docs/decisions/cfd-accuracy.md``); when a key
+is absent the Gmsh default is left untouched:
+
+    "optimize": int              # Gmsh Mesh.Optimize (tet optimiser; Gmsh default 1)
+    "optimize_netgen": int       # Gmsh Mesh.OptimizeNetgen (Gmsh default 0)
+    "optimize_threshold": float  # Gmsh Mesh.OptimizeThreshold (Gmsh default 0.3)
+
 Output: ``out`` (binary MSH 2.2, D-015) with one physical group per patch name (tag =
 ``patch_tag(name)``, see geomcap/core/mesh.py) plus the volume group ``domain`` (tag 100)
 when dim == 3, readable by ``geomcap.core.mesh.read_mesh``. Surfaces that match no rule
@@ -49,6 +56,10 @@ from pathlib import Path
 
 from geomcap.core.mesh import PatchRule, classify_face, patch_tag
 from geomcap.core.types import DOMAIN_NAME, DOMAIN_TAG, UNTAGGED
+
+#: opt-in job keys -> Gmsh options (absent key: Gmsh default left untouched)
+OPTIMIZE_OPTIONS = {"optimize": "Mesh.Optimize", "optimize_netgen": "Mesh.OptimizeNetgen",
+                    "optimize_threshold": "Mesh.OptimizeThreshold"}
 
 
 def _face_sample_points(gmsh, tag: int) -> list[list[float]]:
@@ -123,6 +134,9 @@ def run_job(job: dict) -> dict:
             gmsh.option.setNumber("Mesh.MeshSizeMin", float(job["h_min"]))
         gmsh.option.setNumber("Mesh.Algorithm", int(job.get("algorithm", 6)))
         gmsh.option.setNumber("Mesh.Algorithm3D", int(job.get("algorithm3d", 1)))
+        for key, opt in OPTIMIZE_OPTIONS.items():
+            if job.get(key) is not None:
+                gmsh.option.setNumber(opt, float(job[key]))
         gmsh.model.mesh.generate(dim)
 
         _, node_tags, _ = gmsh.model.mesh.getNodes()
