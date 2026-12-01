@@ -26,7 +26,7 @@ The pure-numpy description (``route_a_blocks``) is separated from the classy_blo
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +34,11 @@ import numpy as np
 from geomcap.shapes.cylinder_channel import CHANNEL_H, CHANNEL_L
 
 XB_OFFSET = 0.2       # O-grid square right side at x = cx + 0.2
-LEVELS = (0, 1, 2)
+LEVELS = (0, 1, 2)    # levels used by the v0.1.0 gates
+#: Levels accepted by ``level_spec`` (3: 143360 cells, 4: 573440 cells). Levels 3 and 4
+#: exist for refinement studies (``docs/studies/cfd-accuracy.md``); nothing uses them by
+#: default.
+EXTENDED_LEVELS = (0, 1, 2, 3, 4)
 
 
 @dataclass(frozen=True)
@@ -49,11 +53,26 @@ class LevelSpec:
 BASE = LevelSpec(n_c=20, n_r=18, n_d=40, g_r=6.0, g_d=5.0)   # level 0
 
 
-def level_spec(level: int) -> LevelSpec:
-    if level not in LEVELS:
-        raise ValueError(f"level must be one of {LEVELS}, got {level!r}")
+def level_spec(level: int, base: LevelSpec | None = None, **overrides) -> LevelSpec:
+    """Counts and expansions of ``level``: every count of ``base`` (default ``BASE``)
+    times ``2**level``, at the same total expansion ratios. Keyword ``overrides``
+    (``n_c``, ``n_r``, ``n_d``, ``g_r``, ``g_d``) replace fields of the result; they are
+    for studies only (the defaults are those of the v0.1.0 gates)."""
+    if level not in EXTENDED_LEVELS:
+        raise ValueError(f"level must be one of {EXTENDED_LEVELS}, got {level!r}")
+    b = BASE if base is None else base
     f = 2**level
-    return LevelSpec(BASE.n_c * f, BASE.n_r * f, BASE.n_d * f, BASE.g_r, BASE.g_d)
+    spec = LevelSpec(b.n_c * f, b.n_r * f, b.n_d * f, b.g_r, b.g_d)
+    if overrides:
+        unknown = set(overrides) - set(LevelSpec.__dataclass_fields__)
+        if unknown:
+            raise ValueError(f"unknown LevelSpec fields: {sorted(unknown)}")
+        spec = replace(spec, **overrides)
+    return spec
+
+
+def _spec(level: int, spec: LevelSpec | None) -> LevelSpec:
+    return level_spec(level) if spec is None else spec
 
 
 @dataclass(frozen=True)
@@ -78,10 +97,11 @@ def _arc_mid(c, r, p0, p1):
     return np.array([c[0] + r * np.cos(am), c[1] + r * np.sin(am)])
 
 
-def route_a_blocks(theta, level: int = 1) -> list[Block]:
-    """Block list for ``theta = (cx, cy, r)`` at ``level`` (see module docstring)."""
+def route_a_blocks(theta, level: int = 1, spec: LevelSpec | None = None) -> list[Block]:
+    """Block list for ``theta = (cx, cy, r)`` at ``level`` (see module docstring).
+    ``spec`` replaces ``level_spec(level)`` (studies only)."""
     cx, cy, r = (float(v) for v in np.asarray(theta, dtype=np.float64))
-    spec = level_spec(level)
+    spec = _spec(level, spec)
     H, L = CHANNEL_H, CHANNEL_L
     xb = cx + XB_OFFSET
     c = np.array([cx, cy])
@@ -114,8 +134,8 @@ def route_a_blocks(theta, level: int = 1) -> list[Block]:
     return blocks
 
 
-def n_cells(level: int) -> int:
-    s = level_spec(level)
+def n_cells(level: int, spec: LevelSpec | None = None) -> int:
+    s = _spec(level, spec)
     return 4 * s.n_c * s.n_r + s.n_d * s.n_c
 
 
@@ -128,22 +148,23 @@ def topology_signature(blocks: list[Block]) -> tuple:
     )
 
 
-def inlet_face_centres_y(level: int) -> np.ndarray:
+def inlet_face_centres_y(level: int, spec: LevelSpec | None = None) -> np.ndarray:
     """y of the inlet face centres in the analytic (top -> bottom) order of block W.
 
     The inlet edge (NW -> SW) is straight and uniformly divided, so this is exact up to
     face ordering; ``mesh_case`` rewrites the list from the real polyMesh face centres.
     """
-    n = level_spec(level).n_c
+    n = _spec(level, spec).n_c
     return CHANNEL_H - (np.arange(n) + 0.5) * CHANNEL_H / n
 
 
-def write_block_mesh_dict(theta, level: int, w: float, path: Path) -> Path:
+def write_block_mesh_dict(theta, level: int, w: float, path: Path,
+                          spec: LevelSpec | None = None) -> Path:
     """Write ``system/blockMeshDict`` with classy_blocks (LF line endings)."""
     import classy_blocks as cb
 
     mesh = cb.Mesh()
-    for b in route_a_blocks(theta, level):
+    for b in route_a_blocks(theta, level, spec):
         pts = np.column_stack([b.corners, np.zeros(4)])
         edges = [None if m is None else cb.Arc([m[0], m[1], 0.0]) for m in b.arc_mid]
         op = cb.Extrude(cb.Face(pts, edges), [0.0, 0.0, w])

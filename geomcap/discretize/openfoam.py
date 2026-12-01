@@ -40,11 +40,13 @@ from geomcap.discretize.foam_runner import (  # noqa: F401  (re-exported)
     DockerRunner,
     Runner,
     WslRunner,
+    docker_runner,
     get_runner,
     probe_log,
 )
 
-__all__ = ["Runner", "DockerRunner", "WslRunner", "get_runner", "probe_log", "write_case",
+__all__ = ["Runner", "DockerRunner", "WslRunner", "get_runner", "docker_runner", "probe_log",
+           "write_case",
            "mesh_case", "run_case", "solve_cd"]
 
 ALLMESH = "Allmesh"
@@ -104,12 +106,27 @@ def _require_runner(runner):
 
 
 # --- case writing ------------------------------------------------------------------
+def _block_spec(level: int, overrides):
+    """``foam_blocks.LevelSpec`` for ``level``, with optional field overrides (dict)."""
+    from geomcap.discretize import foam_blocks
+
+    if overrides is None:
+        return foam_blocks.level_spec(level)
+    if isinstance(overrides, foam_blocks.LevelSpec):
+        return overrides
+    return foam_blocks.level_spec(level, **dict(overrides))
+
+
 def write_case(geometry, case_dir, level: int = 1, route: str = "A", **opts) -> Path:
     """Write a complete case (runs nothing). Returns ``case_dir``.
 
     Options (keyword): ``max_iter`` (default by level), ``residual_control``
-    (simpleFoam stop tolerance, default 5e-7), ``div_scheme`` (tuple of tokens),
-    ``flavour`` (default ``"openfoam.com"``), and for route B ``stl_h``.
+    (simpleFoam stop tolerance, default 1e-8), ``div_scheme`` (tuple of tokens),
+    ``grad_scheme`` (tuple, default ``("Gauss", "linear")``), ``flavour`` (default
+    ``"openfoam.com"``), and for route B ``stl_h``. Study-only route A option:
+    ``block_spec``, a dict of ``foam_blocks.LevelSpec`` field overrides (``n_c``, ``n_r``,
+    ``n_d``, ``g_r``, ``g_d``) applied to ``level_spec(level)``; levels 3 and 4 are
+    accepted (``foam_blocks.EXTENDED_LEVELS``). Defaults are those of the v0.1.0 gates.
     """
     case_dir = Path(case_dir)
     route = route.upper()
@@ -126,11 +143,12 @@ def write_case(geometry, case_dir, level: int = 1, route: str = "A", **opts) -> 
     if route == "A":
         from geomcap.discretize import foam_blocks
 
+        spec = _block_spec(level, opts.get("block_spec"))
         foam_blocks.write_block_mesh_dict(theta, level, w,
-                                          case_dir / "system" / "blockMeshDict")
+                                          case_dir / "system" / "blockMeshDict", spec)
         cofr = theta[:2]
-        inlet_y = foam_blocks.inlet_face_centres_y(level)
-        n_cells_expected = foam_blocks.n_cells(level)
+        inlet_y = foam_blocks.inlet_face_centres_y(level, spec)
+        n_cells_expected = foam_blocks.n_cells(level, spec)
         force_ref = {"mag_u": 0.2, "l_ref": 0.1}
         walls_bc = "noSlip"
         mesh_script = ("set -e\n"
@@ -157,6 +175,7 @@ def write_case(geometry, case_dir, level: int = 1, route: str = "A", **opts) -> 
                                         foam_case.DEFAULT_RESIDUAL_CONTROL)),
         div_scheme=tuple(opts.get("div_scheme",
                                   ("bounded", "Gauss", "linearUpwind", "grad(U)"))),
+        grad_scheme=tuple(opts.get("grad_scheme", ("Gauss", "linear"))),
         flavour=flavour, **force_ref,
         u_relax=float(opts.get("u_relax", foam_case.DEFAULT_U_RELAX)),
         n_non_orth=int(opts.get("n_non_orth", foam_case.DEFAULT_N_NON_ORTH)),
@@ -175,6 +194,8 @@ def write_case(geometry, case_dir, level: int = 1, route: str = "A", **opts) -> 
         "route": route, "level": int(level), "theta": theta, "w": w,
         "geometry": type(geometry).__name__, "flavour": flavour, "max_iter": max_iter,
         "n_cells_expected": n_cells_expected, "solver": solver, **force_ref,
+        **({"block_spec": dict(opts["block_spec"]) if isinstance(opts["block_spec"], dict)
+            else vars(opts["block_spec"])} if opts.get("block_spec") is not None else {}),
     })
     return case_dir
 
@@ -205,7 +226,8 @@ def mesh_case(case_dir, runner=None, *, timeout: float = 3600.0) -> dict:
     if meta["route"] == "A":
         from geomcap.discretize import foam_blocks
 
-        analytic = foam_blocks.inlet_face_centres_y(meta["level"])
+        analytic = foam_blocks.inlet_face_centres_y(
+            meta["level"], _block_spec(meta["level"], meta.get("block_spec")))
     if meta["route"] == "A":
         foam_case.rewrite_inlet(case_dir, centres[:, 1])
     out["n_inlet_faces"] = int(len(centres))

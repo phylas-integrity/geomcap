@@ -252,9 +252,10 @@ def probe_log() -> list[str]:
     return list(_PROBE_LOG)
 
 
-def _probe_docker() -> DockerRunner | None:
-    image = os.environ.get("GEOMCAP_FOAM_IMAGE", DEFAULT_IMAGE)
-    container = os.environ.get("GEOMCAP_FOAM_CONTAINER", DEFAULT_CONTAINER)
+def _probe_docker(image: str | None = None, container: str | None = None
+                  ) -> DockerRunner | None:
+    image = image or os.environ.get("GEOMCAP_FOAM_IMAGE", DEFAULT_IMAGE)
+    container = container or os.environ.get("GEOMCAP_FOAM_CONTAINER", DEFAULT_CONTAINER)
     if shutil.which("docker") is None:
         _PROBE_LOG.append("docker: executable not on PATH")
         return None
@@ -339,6 +340,18 @@ def _probe_wsl() -> WslRunner | None:
     except (subprocess.TimeoutExpired, OSError) as exc:
         _PROBE_LOG.append(f"wsl: {type(exc).__name__}: {exc}")
         return None
+
+
+def docker_runner(image: str, container: str) -> DockerRunner | None:
+    """A ``DockerRunner`` for another image (e.g. an openfoam.org image), in its own
+    container, probed like the default backend (never pulls; a digest in ``image`` is
+    enforced). Not cached and independent of ``get_runner()``, whose default image is
+    unchanged. Returns None, with the reason in ``probe_log()``, if unavailable."""
+    if container == DEFAULT_CONTAINER:
+        raise ValueError(f"use a container name other than {DEFAULT_CONTAINER!r}, which "
+                         "belongs to the default image")
+    _PROBE_LOG.clear()
+    return _probe_docker(image, container)
 
 
 @functools.lru_cache(maxsize=1)
