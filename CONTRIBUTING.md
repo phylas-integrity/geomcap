@@ -86,6 +86,10 @@ directories in and out with `docker cp` (no bind mounts). Force or disable a bac
 
 Notes:
 
+- CI runs the solver suite in `.github/workflows/openfoam.yml` (weekly, on demand with
+  `gh workflow run openfoam.yml`, and on pull requests that change the OpenFOAM runner or
+  that workflow) on ubuntu-latest with the image pulled by digest. A missing runner fails
+  that job instead of skipping the tests.
 - The full solver suite took about 27 minutes on an 8-core machine; the two UQ gates
   dominate (64 meshes and 71 solves).
 - Each UQ gate works in its own directory under `runs/test/l5/`, so the gates can run in

@@ -1,0 +1,73 @@
+name: openfoam
+
+# The solver suite (`pytest -m openfoam`) against the validated OpenFOAM image, pulled by
+# digest. It is too slow for every push (about 27 min on an 8-core machine), so it runs
+# weekly, on demand, and on pull requests that touch the OpenFOAM runner or this workflow.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  pull_request:
+    paths:
+      - ".github/workflows/openfoam.yml"
+      - "geomcap/discretize/foam_*.py"
+      - "geomcap/discretize/openfoam.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openfoam-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Must equal geomcap.discretize.foam_runner.DEFAULT_IMAGE (checked by a step below).
+  FOAM_IMAGE: opencfd/openfoam-default:2512@sha256:33fb575aa9980d2bc42fd58c75ae698c489293ba30c991380fe3f899c622f319
+  GEOMCAP_FOAM_BACKEND: docker
+  GEOMCAP_MAX_WORKERS: "4"
+
+jobs:
+  openfoam:
+    name: OpenFOAM suite (ubuntu-latest, Docker, Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: System libraries for the gmsh and OCP wheels
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libglu1-mesa libxcursor1 libxft2 libxinerama1 libgl1
+      - name: Install from lockfile
+        run: uv sync --locked
+      - name: Image reference matches the runner's pin
+        run: uv run python -c "import os; from geomcap.discretize.foam_runner import DEFAULT_IMAGE as d; assert os.environ['FOAM_IMAGE'] == d, d"
+      - name: Pull the OpenFOAM image by digest
+        run: docker pull "$FOAM_IMAGE"
+      - name: Runner probe (fails the job instead of skipping the suite)
+        run: >-
+          uv run python -c "from geomcap.discretize.openfoam import get_runner, probe_log;
+          r = get_runner(); print(r); print(probe_log()); assert r is not None"
+      - name: OpenFOAM tests
+        run: uv run pytest -m openfoam -n 2 -rA --junitxml=runs/openfoam-junit.xml
+      - name: No openfoam test was skipped
+        if: always()
+        run: >-
+          uv run python -c "import sys, xml.etree.ElementTree as E;
+          r = E.parse('runs/openfoam-junit.xml').getroot();
+          s = sum(int(t.get('skipped', 0)) for t in r.iter('testsuite'));
+          n = sum(int(t.get('tests', 0)) for t in r.iter('testsuite'));
+          print(f'{n} tests, {s} skipped'); sys.exit(1 if s or not n else 0)"
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openfoam-logs
+          path: |
+            runs/openfoam-junit.xml
+            runs/logs/
+          if-no-files-found: warn
+          retention-days: 14
