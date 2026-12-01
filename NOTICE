@@ -31,6 +31,14 @@ Vendored third-party code
 - three.js r170, Copyright 2010-2024 three.js authors, MIT License. The files under
   examples/vendor/ (three.module.js and the addons under examples/vendor/jsm/) are unmodified
   copies used by examples/viewer.html. The licence text is in examples/vendor/three.LICENSE.
+  The docs site carries the same unmodified three.js r170 files under docs/demos/vendor/
+  for the 3D demo, with the licence text in docs/demos/vendor/three.LICENSE.
+- Mermaid 11.17.2, Copyright (c) 2014 - 2022 Knut Sveidqvist, MIT License. The file
+  docs/assets/javascripts/vendor/mermaid-11.17.2.min.js is the unmodified dist/mermaid.min.js
+  from the npm package mermaid@11.17.2 (tarball integrity checked against the npm registry;
+  SHA-256 of the file 581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8). It
+  renders the diagrams on the documentation site and is not part of the Python package. The
+  licence text is in docs/assets/javascripts/vendor/mermaid.LICENSE.
 
 Benchmark reference
 -------------------
