@@ -122,8 +122,7 @@ def fig_diagnosis() -> str | None:
             n.append(l123[k]["n_cells"][-1])
             c.append(l123[k]["C_D"][-1])
             p3 = l123[k]["triplet_C_D"].get("p")
-            if p3:
-                lab += f", p(1-3) = {p3:.2f}"
+            lab += f", p(1-3) = {p3:.2f}" if p3 else ", levels 1-3 not monotone"
         ax.plot(n, c, ls, color=colors.get(k, INK), marker="o", ms=5, lw=lw, label=lab,
                 zorder=3 if k == "lup" else 2)
     ax.set_xscale("log")
@@ -133,7 +132,7 @@ def fig_diagnosis() -> str | None:
     ax.minorticks_off()
     ax.set_xlabel("cells (log scale)")
     ax.set_ylabel("C_D")
-    ax.set_title("(a, b) C_D families, levels 0-2")
+    ax.set_title("(a, b) C_D families (levels 0-2; default and central to level 3)")
     ax.legend(fontsize=7, loc="best")
     ax = axes[1]
     base = fam.get("default")
