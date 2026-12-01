@@ -1,0 +1,82 @@
+{
+  "test": "tests/l5_uq/test_sampling.py::test_sampler_statistics_match_prior_4096",
+  "written": "2026-11-30T21:51:08+00:00",
+  "gate": "L5 gate 1: sampler statistics (4096 points) match prior to 2%",
+  "tolerance": 0.02,
+  "n": 4096,
+  "sobol_seed": 1729,
+  "prior": {
+    "cx": {
+      "kind": "truncated_normal",
+      "loc": 0.2,
+      "scale": 0.001,
+      "k": 4.0,
+      "var": 9.989292903724739e-07
+    },
+    "cy": {
+      "kind": "truncated_normal",
+      "loc": 0.2,
+      "scale": 0.001,
+      "k": 4.0,
+      "var": 9.989292903724739e-07
+    },
+    "r": {
+      "kind": "truncated_normal",
+      "loc": 0.05,
+      "scale": 0.0005,
+      "k": 4.0,
+      "var": 2.4973232259311847e-07
+    }
+  },
+  "definition": "Sobol sampler tests, including L5 gate 1 (sampler statistics).\n\nDefinition of \"match the prior to 2 %\" (decision L5-008), with n = 4096 points of\n``sobol_thetas(default_cylinder_prior, 4096)`` and the target moments taken from the\nprior actually sampled (truncated at 4 sigma: ``prior.mean()``, ``prior.cov()``):\n\n* means:        ``|m_i - mu_i| / |mu_i| <= 0.02`` (relative, as written in the brief), and\n                also the much stricter ``|m_i - mu_i| / sigma_i <= 0.02``, because the\n                relative-to-mean form is trivially loose for mu ~ 0.2 m, sigma ~ 1 mm;\n* std devs:     ``|s_i - sigma_i| / sigma_i <= 0.02`` with ``s_i`` the ddof=1 sample std;\n* covariances:  off-diagonal ``|C_ij - Sigma_ij| / (sigma_i sigma_j) <= 0.02`` (a\n                correlation error of at most 0.02; the prior has ``Sigma_ij = 0``).\n",
+  "passed": true,
+  "names": [
+    "cx",
+    "cy",
+    "r"
+  ],
+  "target_mean": [
+    0.2,
+    0.2,
+    0.05
+  ],
+  "sample_mean": [
+    0.1999999892573703,
+    0.19999998579905062,
+    0.04999999727158981
+  ],
+  "mean_rel_err": [
+    5.371314851232434e-08,
+    7.100474694321512e-08,
+    5.4568203844418406e-08
+  ],
+  "mean_err_over_sigma": [
+    1.0748385443446645e-05,
+    1.4208558045800555e-05,
+    5.459744067523807e-06
+  ],
+  "target_std": [
+    0.0009994645018070797,
+    0.0009994645018070797,
+    0.0004997322509035398
+  ],
+  "sample_std": [
+    0.0009995089350395105,
+    0.0009993307979163897,
+    0.0004999547371863837
+  ],
+  "std_rel_err": [
+    4.4457039094972815e-05,
+    0.0001337755272430052,
+    0.0004452109753605327
+  ],
+  "offdiag_cov_err_over_sigma_i_sigma_j": [
+    0.00014639878416597963,
+    8.573319740668998e-05,
+    0.00014639878416597963,
+    0.0004040748658855399,
+    8.573319740668998e-05,
+    0.0004040748658855399
+  ],
+  "max_offdiag": 0.0004040748658855399
+}
