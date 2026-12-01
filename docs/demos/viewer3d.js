@@ -75,6 +75,7 @@ function main() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h);
     camera.aspect = w / h;
+    applyViewOffset();
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
@@ -193,6 +194,49 @@ function main() {
     if (cats) showCategorical(f, cats); else showContinuous(f);
   }
 
+  // Width in CSS px covered by the control panel on the left (0 on narrow screens, where the
+  // panel is drawn over the model anyway).
+  function panelWidth() {
+    const w = window.innerWidth;
+    if (w <= 520) return 0;
+    const rect = $('panel').getBoundingClientRect();
+    return Math.min(rect.right + 10, 0.45 * w);
+  }
+
+  // Shift the projection centre right by half the panel width, so the model is centred in
+  // the part of the viewport the panel does not cover.
+  function applyViewOffset() {
+    const w = window.innerWidth, h = window.innerHeight, p = panelWidth();
+    if (p > 0) camera.setViewOffset(w, h, -p / 2, 0, w, h); else camera.clearViewOffset();
+    return p / w;
+  }
+
+  // Place the camera along a fixed oblique direction, at the smallest distance at which all
+  // eight bounding-box corners project into the uncovered part of the viewport with a margin.
+  // A fixed multiple of the bounding radius put the cylinder of the 2.2 m channel model under
+  // the control panel.
+  function frame(box, c, r) {
+    const pf = applyViewOffset();
+    const xmin = -1 + 2 * pf + 0.06 * (1 - pf), xmax = 1 - 0.06 * (1 - pf);
+    const dir = new THREE.Vector3(0.5, -1.7, 0.9).normalize();
+    const corners = [];
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+    const fits = (d) => {
+      camera.position.copy(c).addScaledVector(dir, d);
+      camera.lookAt(c);
+      camera.updateMatrixWorld();
+      return corners.every((p) => {
+        const q = p.clone().project(camera);
+        return q.z < 1 && q.x >= xmin && q.x <= xmax && Math.abs(q.y) <= 0.88;
+      });
+    };
+    let lo = 0.1 * r, hi = 0.1 * r;
+    while (!fits(hi) && hi < 1e3 * r) { lo = hi; hi *= 2; }
+    for (let i = 0; i < 40; i++) { const m = 0.5 * (lo + hi); if (fits(m)) hi = m; else lo = m; }
+    fits(hi);
+  }
+
   function show(gltf, info) {
     if (current) scene.remove(current.root);
     const root = gltf.scene;
@@ -212,9 +256,9 @@ function main() {
     const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
     const r = Math.max(size.length() / 2, 1e-6);
     controls.target.copy(c);
-    camera.position.set(c.x + 0.5 * r, c.y - 1.7 * r, c.z + 0.9 * r);
     camera.near = r / 1000; camera.far = r * 1000;
     camera.updateProjectionMatrix();
+    frame(box, c, r);
     controls.update();
     fieldSel.innerHTML = '';
     meta.fields.forEach((f, i) => fieldSel.add(new Option(info.fields && info.fields[f.name]
