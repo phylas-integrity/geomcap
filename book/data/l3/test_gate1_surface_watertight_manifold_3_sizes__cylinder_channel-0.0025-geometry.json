@@ -1,0 +1,59 @@
+{
+ "gate": "L3-1 surface watertight+manifold",
+ "source": "geometry",
+ "shape": "cylinder_channel",
+ "domain": "solid",
+ "h": 0.0025,
+ "checks": {
+  "trimesh_is_watertight": true,
+  "trimesh_is_winding_consistent": true,
+  "manifold3d_NoError": true,
+  "no_boundary_edges": true,
+  "no_nonmanifold_edges": true,
+  "watertight": true,
+  "manifold": true
+ },
+ "check_surface": {
+  "watertight": true,
+  "manifold": true,
+  "n_triangles": 7230,
+  "n_vertices": 3617,
+  "n_edges": 10845,
+  "euler": 2,
+  "volume": 7.851477752482098e-05,
+  "area": 0.01884280737935288,
+  "n_boundary_edges": 0,
+  "n_nonmanifold_edges": 0,
+  "n_duplicate_directed_edges": 0,
+  "trimesh": {
+   "is_watertight": true,
+   "is_winding_consistent": true,
+   "is_volume": true
+  },
+  "manifold3d": {
+   "status": "NoError",
+   "volume": 7.851477752482098e-05,
+   "genus": 0
+  },
+  "patches": {
+   "body": 1294,
+   "front": 2968,
+   "back": 2968
+  }
+ },
+ "quality": {
+  "dim": 2,
+  "n_cells": 7230,
+  "min_scaled_jacobian": 0.7186113541415421,
+  "mean_scaled_jacobian": 0.9680067854372523,
+  "p01_scaled_jacobian": 0.7817272274535013,
+  "n_inverted": 0,
+  "area": 0.01884280737935288,
+  "volume": 7.85147775248211e-05,
+  "metric": "triangle scaled Jacobian = (2/sqrt3) * min corner sine; n_inverted = zero-area triangles; volume = signed enclosed volume"
+ },
+ "brep_volume": 7.853981633974484e-05,
+ "surface_volume_rel_err": 0.00031880409314368694,
+ "tolerance": "all checks true",
+ "pass": true
+}

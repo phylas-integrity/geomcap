@@ -1,0 +1,70 @@
+{
+ "gate": "L3-5 pytetwild from punched surface",
+ "source": "geometry",
+ "n_triangles_removed": 112,
+ "input_surface_check": {
+  "watertight": false,
+  "manifold": false,
+  "n_triangles": 9284,
+  "n_vertices": 4665,
+  "n_edges": 13948,
+  "euler": 1,
+  "volume": NaN,
+  "area": 0.1815106805396654,
+  "n_boundary_edges": 44,
+  "n_nonmanifold_edges": 0,
+  "n_duplicate_directed_edges": 0,
+  "trimesh": {
+   "is_watertight": false,
+   "is_winding_consistent": true,
+   "is_volume": false
+  },
+  "manifold3d": {
+   "status": "NotManifold",
+   "volume": NaN,
+   "genus": null
+  },
+  "patches": {
+   "body": 1184,
+   "front": 4050,
+   "back": 4050
+  }
+ },
+ "tetwild": {
+  "kwargs": {
+   "edge_length_abs": 0.01,
+   "epsilon": 0.0009926143967704801,
+   "num_threads": 2,
+   "quiet": true
+  },
+  "epsilon_abs": 0.001,
+  "swapped_orientation": true,
+  "n_tets": 8600,
+  "n_boundary_faces": 4502,
+  "n_untagged": 0,
+  "n_patch_faces_off_boundary": 0,
+  "n_fallback_tagged": 4502
+ },
+ "quality": {
+  "dim": 3,
+  "n_cells": 8600,
+  "min_scaled_jacobian": 0.21920900432976534,
+  "mean_scaled_jacobian": 0.6074085366929869,
+  "p01_scaled_jacobian": 0.36970985274714296,
+  "n_inverted": 0,
+  "min_volume": 1.2515302803749266e-08,
+  "volume": 0.0008038320244012503,
+  "metric": "tet scaled Jacobian = sqrt(2)*6V/max corner edge-length product; n_inverted = tets with signed volume <= 0"
+ },
+ "n_nonpositive_volume": 0,
+ "output_volume": 0.0008038320244012503,
+ "closed_solid_brep_volume": 0.0008176390688345008,
+ "output_volume_rel_err_vs_closed_solid": 0.016886478349098056,
+ "patch_face_counts": {
+  "back": 1955,
+  "front": 1962,
+  "body": 585
+ },
+ "tolerance": "input not watertight; all tet volumes > 0",
+ "pass": true
+}

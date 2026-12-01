@@ -1,0 +1,23 @@
+{
+ "gate": "L3-4 quality, no inverted",
+ "source": "geometry",
+ "shape": "cylinder_channel",
+ "domain": "solid",
+ "h": 0.00125,
+ "route": "gmsh",
+ "quality": {
+  "dim": 3,
+  "n_cells": 189466,
+  "min_scaled_jacobian": 0.16241460641291153,
+  "mean_scaled_jacobian": 0.6264381569146216,
+  "p01_scaled_jacobian": 0.2899793072794126,
+  "n_inverted": 0,
+  "min_volume": 9.551658284040924e-11,
+  "volume": 7.853370921432511e-05,
+  "metric": "tet scaled Jacobian = sqrt(2)*6V/max corner edge-length product; n_inverted = tets with signed volume <= 0"
+ },
+ "min_signed_volume": 9.551658284040924e-11,
+ "n_nonpositive_volume": 0,
+ "tolerance": "n_inverted == 0 (all signed volumes > 0); min SJ reported",
+ "pass": true
+}

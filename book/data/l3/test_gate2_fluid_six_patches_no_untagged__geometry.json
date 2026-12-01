@@ -1,0 +1,22 @@
+{
+ "gate": "L3-2 six patches, none untagged",
+ "source": "geometry",
+ "h": 0.01,
+ "patch_face_counts": {
+  "inlet": 164,
+  "outlet": 164,
+  "walls": 1760,
+  "body": 128,
+  "front": 21130,
+  "back": 21142
+ },
+ "missing_patches": [],
+ "n_untagged_faces": 0,
+ "n_boundary_faces": 44488,
+ "worker_untagged_brep_faces": [],
+ "n_patch_faces_off_boundary": 0,
+ "route": "gmsh",
+ "n_tets": 65671,
+ "tolerance": "6 non-empty patches, 0 untagged",
+ "pass": true
+}

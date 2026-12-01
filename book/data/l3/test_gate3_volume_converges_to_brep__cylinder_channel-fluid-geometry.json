@@ -1,0 +1,40 @@
+{
+ "gate": "L3-3 volume convergence",
+ "source": "geometry",
+ "shape": "cylinder_channel",
+ "domain": "fluid",
+ "brep_volume": 0.008941460183660255,
+ "analytic_volume": 0.008941460183660255,
+ "brep_vs_analytic_rel": 0.0,
+ "sequence": [
+  {
+   "h": 0.04,
+   "volume": 0.008949289321881345,
+   "rel_err": 0.000875599517335773,
+   "n_tets": 4182,
+   "route": "gmsh"
+  },
+  {
+   "h": 0.02,
+   "volume": 0.008942463835114496,
+   "rel_err": 0.0001122469298778239,
+   "n_tets": 17192,
+   "route": "gmsh"
+  },
+  {
+   "h": 0.01,
+   "volume": 0.00894183407451573,
+   "rel_err": 4.181541356717158e-05,
+   "n_tets": 65671,
+   "route": "gmsh"
+  }
+ ],
+ "observed_orders": [
+  2.9635951736207957,
+  1.4245692487841128
+ ],
+ "finest_rel_err": 4.181541356717158e-05,
+ "monotone_decreasing": true,
+ "tolerance": 0.001,
+ "pass": true
+}

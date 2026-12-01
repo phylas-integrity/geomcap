@@ -1,0 +1,48 @@
+{
+ "gate": "L3-3 volume convergence",
+ "source": "geometry",
+ "shape": "cylinder_channel",
+ "domain": "solid",
+ "brep_volume": 7.853981633974484e-05,
+ "analytic_volume": 7.853981633974484e-05,
+ "brep_vs_analytic_rel": 0.0,
+ "sequence": [
+  {
+   "h": 0.01,
+   "volume": 7.816592548427027e-05,
+   "rel_err": 0.004760526226050841,
+   "n_tets": 733,
+   "route": "gmsh"
+  },
+  {
+   "h": 0.005,
+   "volume": 7.844294356260606e-05,
+   "rel_err": 0.0012334225066140585,
+   "n_tets": 3583,
+   "route": "gmsh"
+  },
+  {
+   "h": 0.0025,
+   "volume": 7.851477752482096e-05,
+   "rel_err": 0.0003188040931438595,
+   "n_tets": 24182,
+   "route": "gmsh"
+  },
+  {
+   "h": 0.00125,
+   "volume": 7.853370921432511e-05,
+   "rel_err": 7.775833589053744e-05,
+   "n_tets": 189466,
+   "route": "gmsh"
+  }
+ ],
+ "observed_orders": [
+  1.9484539801559333,
+  1.9519250195352322,
+  2.035600903082256
+ ],
+ "finest_rel_err": 7.775833589053744e-05,
+ "monotone_decreasing": true,
+ "tolerance": 0.001,
+ "pass": true
+}

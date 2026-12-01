@@ -1,0 +1,23 @@
+{
+ "gate": "L3-4 quality, no inverted",
+ "source": "geometry",
+ "shape": "naca4",
+ "domain": "solid",
+ "h": 0.01,
+ "route": "gmsh",
+ "quality": {
+  "dim": 3,
+  "n_cells": 14397,
+  "min_scaled_jacobian": 6.443848923803159e-05,
+  "mean_scaled_jacobian": 0.49661463389439087,
+  "p01_scaled_jacobian": 0.21734705095463874,
+  "n_inverted": 0,
+  "min_volume": 2.272358889659026e-12,
+  "volume": 0.0008176390688345362,
+  "metric": "tet scaled Jacobian = sqrt(2)*6V/max corner edge-length product; n_inverted = tets with signed volume <= 0"
+ },
+ "min_signed_volume": 2.272358889659026e-12,
+ "n_nonpositive_volume": 0,
+ "tolerance": "n_inverted == 0 (all signed volumes > 0); min SJ reported",
+ "pass": true
+}
