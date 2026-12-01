@@ -1,6 +1,6 @@
 [project]
 name = "geomcap"
-version = "0.1.0"
+version = "0.2.0"
 description = "Parametric CAD to analysis-ready geometry with shape-parameter uncertainty"
 requires-python = ">=3.12,<3.13"
 readme = "README.md"
