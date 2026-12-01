@@ -172,24 +172,33 @@ def fig_slivers() -> str | None:
     d = _load("slivers.json")
     if d is None or not d["rows"]:
         return None
-    rows = [r for r in d["rows"] if r["shape"] == "cylinder_channel" and r["h"] == 0.04]
-    if not rows:
-        return None
-    fig, ax = plt.subplots(figsize=(7.6, 4.2), layout="constrained")
-    cols = {"default": BLUE, "netgen": ORANGE, "thr06": AQUA, "netgen_thr06": VIOLET}
-    for r in rows:
-        e = np.asarray(r["hist_edges"])
-        c = np.asarray(r["hist_counts"], float)
-        ax.stairs(c, np.maximum(e, 1e-7), color=cols.get(r["variant"], INK), lw=1.8,
-                  label=f"{r['variant']}: min {r['min_sj']:.2g}, p1 {r['p01_sj']:.2f}, "
-                  f"median {r['median_sj']:.2f}, {r['n_tets']} tets")
-    ax.set_xscale("log")
-    ax.set_yscale("symlog", linthresh=1)
-    ax.set_xlabel("tet scaled Jacobian (log scale)")
-    ax.set_ylabel("tets per bin")
-    ax.legend(fontsize=7, loc="upper left")
-    ax.set_title("Gmsh fluid tets, CylinderChannel h = 0.04 m (w = 0.01 m)")
-    fig.text(0.0, -0.03, "Data: runs/studies/cfd/slivers.json.", fontsize=7, color=INK2)
+    rows = {(r["shape"], r["h"], r["variant"]): r for r in d["rows"]}
+    panels = [("cylinder_channel", 0.04, "CylinderChannel fluid, h = 0.04 m"),
+              ("cylinder_channel", 0.01, "CylinderChannel fluid, h = 0.01 m"),
+              ("naca4", 0.01, "Naca4 solid, h = 0.01 m")]
+    fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.9), layout="constrained", sharey=True)
+    for ax, (shape, h, title) in zip(axes, panels, strict=True):
+        for var, col, fill, lab in (("default", GREY, True, "defaults"),
+                                    ("netgen", ORANGE, False, "Netgen")):
+            r = rows.get((shape, h, var))
+            if r is None:
+                continue
+            e = np.maximum(np.asarray(r["hist_edges"]), 1e-7)
+            c = np.asarray(r["hist_counts"], float)
+            ax.stairs(c, e, color=col, lw=1.8, fill=fill, alpha=0.45 if fill else 1.0,
+                      label=f"{lab}: min {r['min_sj']:.2g}, p1 {r['p01_sj']:.2f}, "
+                      f"med {r['median_sj']:.2f}\n{r['n_tets']} tets")
+        ax.axvline(1e-3, color=INK2, lw=0.8, ls=":")
+        ax.set_xscale("log")
+        ax.set_yscale("symlog", linthresh=1)
+        ax.set_xlabel("tet scaled Jacobian")
+        ax.set_title(title, fontsize=9.5)
+        ax.legend(fontsize=6.5, loc="upper left")
+    axes[0].set_ylabel("tets per bin (symlog)")
+    fig.suptitle("Tet scaled Jacobian before (Gmsh defaults, grey) and after "
+                 "optimize_netgen=1 (orange)", fontsize=10.5, x=0.0, ha="left")
+    fig.text(0.0, -0.04, "Dotted line: SJ = 1e-3. Data: runs/studies/cfd/slivers.json.",
+             fontsize=7, color=INK2)
     return _save(fig, "slivers")
 
 
