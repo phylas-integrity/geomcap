@@ -1,12 +1,15 @@
 name: docs
 
-# Builds the MkDocs Material site and deploys it to GitHub Pages.
+# Builds the MkDocs Material site (served at /) and the Jupyter Book theory book (served at
+# /theory/) into one GitHub Pages artifact, and deploys it from main.
 # Figures, GLB models and 2D frames are committed under docs/ (they are generated from
-# OpenFOAM results that CI does not have), so CI only renders the site.
+# OpenFOAM results that CI does not have), and the book's notebooks are committed with their
+# outputs (book/CONTRIBUTING-book.md), so CI only renders. Pull requests build but do not deploy.
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,15 +31,26 @@ jobs:
         with:
           python-version: "3.12"
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
       # --no-project: the docs need only MkDocs Material, not geomcap's own dependencies.
       - name: Build (strict)
         run: uv run --no-project --with mkdocs-material==9.8.2 mkdocs build --strict
+      # --only-group book: the locked book toolchain without geomcap (notebooks are not executed).
+      # -W --keep-going: any Sphinx warning fails the build.
+      - name: Build the theory book
+        run: uv run --locked --only-group book jupyter-book build book/ --warningiserror --keep-going
+      - name: Add the book to the site at /theory/
+        run: |
+          test -f book/_build/html/index.html
+          mkdir -p site/theory
+          cp -r book/_build/html/. site/theory/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
