@@ -43,7 +43,13 @@ cache confuses the build.
 * Cells may import only light, pure code: `geomcap.diff`, the JAX parts of `geomcap.shapes`
   (`sdf`, `boundary_points`, `naca4_points`, `ParamSpace`), `geomcap.bridges.cfdlab`,
   `geomcap.uq` (priors, `sobol_thetas`, `mc_moments`, `first_order` on analytic functions), plus
-  NumPy, SciPy, JAX and matplotlib.
+  NumPy, SciPy, JAX and matplotlib. Also allowed, for their pure NumPy helpers only:
+  `geomcap.core.mesh` (`Mesh`, `PatchRule`, `classify_face`), `geomcap.core.types`,
+  `geomcap.discretize.mesh_util` (`tet_signed_volumes`, `tet_boundary_faces`, `edge_counts`),
+  `geomcap.discretize.volume.mesh_quality` and the constants and dictionary helpers of
+  `geomcap.discretize.foam_case`. Importing these modules loads no mesher, CAD or solver
+  back-end; `tests/contract/test_import_isolation.py` enforces that. Calling their meshing or
+  solver functions is still forbidden (next rule).
 * **Never** run OpenFOAM, Gmsh, OCP/build123d, pytetwild or Docker from a cell, and never call
   `brep()`, `fluid_brep()`, `surface_mesh`, `volume_mesh`, `write_case`, `materialise` or `solve`.
   Where a chapter needs solver or mesher results, copy the log file into `book/data/` and read
