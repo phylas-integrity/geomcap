@@ -87,6 +87,8 @@ nav:
   - Demos:
       - 2D: demos/2d.md
       - 3D: demos/3d.md
+  - Studies:
+      - Shape UQ, N = 256: studies/uq-256.md
   - Report: build-report.md
   - Contract: CONTRACT.md
   # The Jupyter Book theory book (book/), deployed at /theory/ by .github/workflows/docs.yml.
