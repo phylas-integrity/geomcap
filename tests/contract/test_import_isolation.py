@@ -31,6 +31,8 @@ LIGHT_MODULES = [
     "geomcap.shapes", "geomcap.shapes.cylinder_channel", "geomcap.shapes.naca4",
     "geomcap.bridges", "geomcap.bridges.cfdlab",
     "geomcap.parallel",
+    # used by the theory book's notebooks for their pure NumPy helpers (book/CONTRIBUTING-book.md)
+    "geomcap.discretize.mesh_util", "geomcap.discretize.volume", "geomcap.discretize.foam_case",
 ]
 
 _PROBE = r"""
