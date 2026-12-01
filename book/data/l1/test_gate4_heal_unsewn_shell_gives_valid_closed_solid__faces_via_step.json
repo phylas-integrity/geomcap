@@ -1,0 +1,34 @@
+{
+  "gate": "unsewn shell through heal.py -> valid closed solid + non-empty report",
+  "input": "faces_via_step",
+  "input_free_edges": 24,
+  "healed_type": "Solid",
+  "brepcheck_valid": true,
+  "closed": true,
+  "volume": 0.006000000000000002,
+  "volume_exact": 0.006,
+  "rel_err_volume": 2.8912057932946783e-16,
+  "report": {
+    "sewing_tolerance": 1e-06,
+    "max_tolerance_before": 1e-07,
+    "max_tolerance_after": 1e-07,
+    "n_free_edges_before": 24,
+    "n_free_edges_after": 0,
+    "n_faces_fixed": 6,
+    "n_solids": 1,
+    "is_valid": true,
+    "is_closed": true,
+    "messages": [
+      "input: 6 faces, 24 free edges, max tolerance 1e-07",
+      "sewing at tol 1e-06: 0 free, 12 contiguous, 0 multiple, 0 degenerated edges",
+      "closed shell -> solid (ShapeFix_Solid oriented it)",
+      "output: 1 solid(s), 6 faces, 0 free edges, valid=True, closed=True, volume=0.006"
+    ],
+    "n_faces_before": 6,
+    "n_faces_after": 6,
+    "n_shells_after": 1,
+    "volume_after": 0.006
+  },
+  "report_is_empty": false,
+  "pass": true
+}

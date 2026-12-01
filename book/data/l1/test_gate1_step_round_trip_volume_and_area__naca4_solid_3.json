@@ -1,0 +1,24 @@
+{
+  "gate": "STEP round trip: volume and area agree to relative 1e-6",
+  "shape": "naca4",
+  "domain": "solid",
+  "theta": [
+    0.02,
+    0.4,
+    0.12,
+    0.0
+  ],
+  "w": 0.01,
+  "volume_before": 0.0008176390688345008,
+  "volume_after": 0.0008176390688346093,
+  "rel_err_volume": 1.327341630341864e-13,
+  "area_before": 0.18394413532448123,
+  "area_after": 0.18394413532453086,
+  "rel_err_area": 2.697937018388844e-13,
+  "tolerance": 1e-06,
+  "read_back_type": "Solid",
+  "read_back_valid": true,
+  "step_length_unit_metre": true,
+  "gprop_eps": 1e-10,
+  "pass": true
+}
