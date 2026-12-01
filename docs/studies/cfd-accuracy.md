@@ -35,7 +35,8 @@ level 3. Source: `runs/studies/cfd/refinement.json`.
 | 0-1-2 | 0.585 | 5.575901 | -0.003599 | 0.1924% (±0.010746) | 0.9992 |
 | 1-2-3 | 0.829 | 5.578965 | -0.000535 | 0.0698% (±0.003894) | 0.9996 |
 
-Reference (Schäfer and Turek 1996): C_D = 5.5795 (band [5.57, 5.59]), C_L = 0.0106. GCI
+Reference: C_D = 5.5795, C_L = 0.0106, the FeatFlow DFG 2D-1 values rounded (see
+[conventions](../conventions.md)). GCI
 after Roache with safety factor Fs = 1.25; "asymptotic ratio" is
 GCI_medium / (2^p GCI_fine). With three grids and p taken from the same triplet this ratio
 equals C_D,fine / C_D,medium by construction, so its value near 1 is not evidence of

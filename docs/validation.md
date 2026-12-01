@@ -163,7 +163,8 @@ definitions of each shape depend only on `geomcap.diff`.
    `theta = (cx, cy, r)`. Fluid `rho = 1`, `nu = 1e-3`. Inlet
    `U(y) = 4 * 0.3 * y * (0.41 - y) / 0.41**2`, mean velocity 0.2, `Re = 20`. Coefficients
    `C_D = 2 F_D / (rho * 0.2**2 * 0.1)` per unit depth, and likewise `C_L`. Reference values
-   `C_D = 5.5795`, `C_L = 0.0106`.
+   `C_D = 5.5795`, `C_L = 0.0106` (the FeatFlow DFG 2D-1 values rounded to four decimals; see
+   `docs/conventions.md`).
 2. **`Naca4`**: `theta = (m, p, t, alpha)`, unit chord, closed trailing edge (last
    thickness coefficient `-0.1036`), cosine-spaced points. Its SDF is the signed distance to
    the closed polyline built from those points inside JAX, so it is differentiable in theta.

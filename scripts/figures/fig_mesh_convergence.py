@@ -2,7 +2,7 @@
 
 Output: docs/assets/figures/mesh_convergence.{png,svg}. Data:
 ``runs/logs/l4/test_route_a_monotone_convergence.json``. Reference C_D = 5.5795
-(``geomcap.shapes.cylinder_channel.CD_REF``, Schaefer and Turek 1996).
+(``geomcap.shapes.cylinder_channel.CD_REF``, the FeatFlow DFG 2D-1 value rounded).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def main() -> list[str]:
     fig, ax = plt.subplots(figsize=(7.6, 4.6), layout="constrained")
     ax.grid(axis="y", color=GRID, zorder=0)
     ax.axhline(CD_REF, color=ORANGE, lw=2, zorder=1)
-    ax.text(n[0], CD_REF + 0.0006, f"reference {CD_REF} (Schäfer and Turek)", color=INK,
+    ax.text(n[0], CD_REF + 0.0006, f"reference {CD_REF} (FeatFlow DFG 2D-1, rounded)", color=INK,
             fontsize=8.5, va="bottom")
     ax.axhline(rich, color=AQUA, lw=2, ls="--", zorder=1)
     ax.text(n[0], rich + 0.0006, f"Richardson {rich:.6f} (ratio {d['refinement_ratio']:g}, "

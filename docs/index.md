@@ -34,7 +34,7 @@ flowchart LR
 Numbers are copied from the [build report](build-report.md) (§1 and §3), which cites the log file
 each one was read from. OpenFOAM v2512 (openfoam.com) in Docker.
 
-| DFG 2D-1, nominal θ = (0.2, 0.2, 0.05) m, Route A finest level | geomcap | Reference (Schäfer et al. 1996) | Error |
+| DFG 2D-1, nominal θ = (0.2, 0.2, 0.05) m, Route A finest level | geomcap | Reference ([conventions](conventions.md)) | Error |
 |---|---|---|---|
 | C_D | 5.584499 | 5.5795 | 0.0050 (0.090 %) |
 | C_L | 0.010277 | 0.0106 | 0.00032 |

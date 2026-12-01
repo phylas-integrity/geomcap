@@ -76,8 +76,8 @@ centres from `runs/pipeline/case/constant/polyMesh`, numbers from
 
 ![C_D vs cells](assets/figures/mesh_convergence.png)
 
-**C_D against cell count for Route A levels 0–2** with the benchmark value 5.5795 (Schäfer
-and Turek) and the Richardson extrapolation 5.575901 (ratio 2, observed order 0.585). Data:
+**C_D against cell count for Route A levels 0–2** with the reference value 5.5795 (FeatFlow
+DFG 2D-1 value, rounded; see [conventions](conventions.md)) and the Richardson extrapolation 5.575901 (ratio 2, observed order 0.585). Data:
 `runs/logs/l4/test_route_a_monotone_convergence.json`
 (`scripts/figures/fig_mesh_convergence.py`).
 [PNG](assets/figures/mesh_convergence.png) · [SVG](assets/figures/mesh_convergence.svg)

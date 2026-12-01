@@ -17,9 +17,8 @@ ROOT = Path(__file__).resolve().parents[3]
 STUDY = ROOT / "runs" / "studies" / "cfd"
 CASES = STUDY / "cases"
 RESULTS = STUDY / "results"
-REF_CD = 5.5795      # Schaefer & Turek (1996), DFG 2D-1, C_D in [5.57, 5.59]
-REF_CL = 0.0106      # C_L in [0.0104, 0.0110]
-REF_CD_BAND = (5.57, 5.59)
+REF_CD = 5.5795      # FeatFlow DFG 2D-1 reference (5.57953523384), rounded; docs/conventions.md
+REF_CL = 0.0106      # FeatFlow DFG 2D-1 reference (0.010618948146), rounded
 NOMINAL = (0.2, 0.2, 0.05)
 
 os.environ.setdefault("GEOMCAP_MAX_WORKERS", "2")

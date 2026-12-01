@@ -68,7 +68,7 @@ def summary() -> dict:
            "wall_time_note": ("level 3 solve wall time includes a host hibernation "
                               "(about 10.8 h); use solver_execution_time_s (CPU)"),
            "reference": {"C_D": REF_CD, "C_L": REF_CL,
-                         "source": "Schaefer & Turek (1996), DFG benchmark 2D-1"},
+                         "source": "FeatFlow DFG 2D-1 value, rounded (conventions.md)"},
            "gci_safety_factor": 1.25, "refinement_ratio": 2.0,
            "levels": rows, "triplets_C_D": trip_cd, "triplets_C_L": trip_cl}
     write_json(STUDY / "refinement.json", out)
