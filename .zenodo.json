@@ -1,0 +1,42 @@
+{
+  "title": "geomcap: parametric CAD to analysis-ready geometry with shape-parameter uncertainty",
+  "description": "<p>geomcap turns a vector of shape parameters into an exact B-rep (STEP, STL), a differentiable signed distance function, solid mask and boundary velocity in pure JAX, tagged surface and volume meshes, an OpenFOAM case with force coefficients, Monte Carlo and first-order shape-uncertainty estimates, and GLB files with per-vertex fields. It is validated on the DFG 2D-1 cylinder benchmark.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "geomcap contributors"
+    }
+  ],
+  "keywords": [
+    "computational geometry",
+    "CAD",
+    "signed distance function",
+    "JAX",
+    "mesh generation",
+    "OpenFOAM",
+    "uncertainty quantification",
+    "shape uncertainty"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/phylas-integrity/geomcap",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://phylas-integrity.github.io/geomcap/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1007/978-3-322-89849-4_39",
+      "relation": "references",
+      "resource_type": "publication-conferencepaper",
+      "scheme": "doi"
+    }
+  ]
+}

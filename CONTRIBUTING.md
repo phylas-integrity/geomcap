@@ -125,6 +125,37 @@ change return types without a decision entry and a changelog note.
 - Add an entry under "Unreleased" in `CHANGELOG.md` for user-visible changes.
 - Do not use em-dashes in prose (house style).
 
+## Releasing
+
+Releases are cut by the maintainer.
+
+1. Set `version` in `pyproject.toml` and `CITATION.cff`, move the "Unreleased" entries in
+   `CHANGELOG.md` under the new version, and land that on `main`.
+2. Create an annotated tag `vX.Y.Z` on that commit and publish a GitHub release for it.
+3. `.github/workflows/release.yml` then builds the sdist and wheel with `uv build`, checks
+   that the tag equals `v` + the `pyproject.toml` version, runs `twine check --strict`, and
+   uploads the files as a workflow artifact. If publishing is enabled (below), a second job
+   uploads them to PyPI with trusted publishing; otherwise the job summary says the upload
+   was skipped. Running the workflow by hand (`gh workflow run release.yml`) only builds and
+   checks.
+
+One-time setup for PyPI (trusted publishing, no API token stored anywhere):
+
+1. On PyPI, under *Your account → Publishing*, add a **pending publisher** (the project does
+   not exist on PyPI yet): project name `geomcap`, owner `phylas-integrity`, repository
+   `geomcap`, workflow `release.yml`, environment `pypi`.
+2. On GitHub, under *Settings → Environments*, create an environment named `pypi`
+   (optionally restricted to tags `v*` and with required reviewers).
+3. Under *Settings → Secrets and variables → Actions → Variables*, add the repository
+   variable `PYPI_PUBLISH` with the value `true`.
+
+After the first upload the pending publisher becomes a normal trusted publisher for the
+project.
+
+Zenodo: `.zenodo.json` holds the archive metadata. Enable the repository once in Zenodo's
+GitHub integration; every later GitHub release is then archived with a DOI. Zenodo reads
+`.zenodo.json` in preference to `CITATION.cff`, so keep the two consistent.
+
 ## Licence
 
 geomcap is licensed under Apache-2.0 (`LICENSE`, `NOTICE`). By contributing you agree that
