@@ -3,9 +3,8 @@ from __future__ import annotations
 
 import json
 
-import numpy as np
-
 import common as c
+import numpy as np
 
 PITCH = 1.4    # realisation i drawn at z = i * PITCH * w (stacked for legibility)
 K = 12.0       # deviation exaggeration about the nominal theta; stated in the caption
@@ -31,7 +30,7 @@ def main():
     p = c.plotter(size=(c.W_IMG, 600))
     rmin, rmax = float(th[:, 2].min()), float(th[:, 2].max())
     dz = PITCH * w
-    for i, ((cx, cy, r), r_true) in enumerate(zip(ex, th[:, 2])):
+    for i, ((cx, cy, r), r_true) in enumerate(zip(ex, th[:, 2], strict=True)):
         cyl = c.pv.Cylinder(center=(cx, cy, i * dz + 0.5 * w), direction=(0, 0, 1), radius=r,
                             height=w, resolution=160, capping=True)
         p.add_mesh(cyl, scalars=np.full(cyl.n_points, r_true * 1000), cmap="plasma",
@@ -62,7 +61,8 @@ def main():
         f"(0.2, 0.2, 0.05) m are drawn x{K:.0f}. Sample std: cx {sd[0]:.2f} mm, cy {sd[1]:.2f} mm, "
         f"r {sd[2]:.2f} mm (r in colour, {rmin * 1000:.2f} to {rmax * 1000:.2f} mm). The 64 "
         f"10 mm discs are stacked along z in id order for legibility; grey discs with black "
-        f"edges at both ends: nominal cylinder. Check: max vertex radius of {c.rel(stl)} = {r_stl * 1000:.2f} mm vs "
+        f"edges at both ends: nominal cylinder. Check: max vertex radius of {c.rel(stl)} = "
+        f"{r_stl * 1000:.2f} mm vs "
         f"theta r = {th[0, 2] * 1000:.2f} mm.",
         f"source: {c.rel(SUMMARY)} (per_id theta, {len(ids)} ok), runs/uq/<id>/solid.stl",
     )

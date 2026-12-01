@@ -2,9 +2,8 @@
 streamlines through the mid-plane. Route A simpleFoam result at iteration 400."""
 from __future__ import annotations
 
-import numpy as np
-
 import common as c
+import numpy as np
 
 TIME = 400.0
 XMAX = 0.6

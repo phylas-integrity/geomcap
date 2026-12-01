@@ -34,6 +34,6 @@ jobs:
       - name: Install from lockfile
         run: uv sync --locked
       - name: Lint
-        run: uv run ruff check geomcap tests tools examples
+        run: uv run ruff check geomcap tests tools examples scripts
       - name: Tests (no OpenFOAM)
         run: uv run pytest -m "not openfoam" -n 2 -rA

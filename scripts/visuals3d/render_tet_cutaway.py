@@ -1,9 +1,8 @@
 """3d_tet_cutaway.png: Gmsh tetrahedral fluid mesh, cut away near the cylinder, edges shown."""
 from __future__ import annotations
 
-import numpy as np
-
 import common as c
+import numpy as np
 
 ZSCALE = 4.0  # thickness exaggeration; stated in the caption
 

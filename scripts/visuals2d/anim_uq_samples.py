@@ -14,8 +14,7 @@ realisation id, in id (Sobol) order.
 from __future__ import annotations
 
 import numpy as np
-from _vis import (BLUE, GRID, INK, INK2, ORANGE, RUNS, fig_to_rgb, load_json, save_gif,
-                  style)
+from _vis import BLUE, GRID, INK, INK2, ORANGE, RUNS, fig_to_rgb, load_json, save_gif, style
 
 SUMMARY = RUNS / "uq" / "summary.json"
 MATER = RUNS / "uq" / "materialise_summary.json"
@@ -78,7 +77,7 @@ def main() -> list[str]:
         a_full.set_ylim(nom[1] - 0.065, nom[1] + 0.065)
         a_full.set_title("nominal, windows", fontsize=8.5)
 
-        for ax, (name, wx, wy) in zip(a_z, windows):
+        for ax, (name, wx, wy) in zip(a_z, windows, strict=True):
             n_past = k if not final else k + 1
             ax.add_collection(LineCollection(
                 [outline(theta[j], wx, wy) for j in range(n_past)], colors=PAST,

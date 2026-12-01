@@ -1,9 +1,8 @@
 """3d_channel_patches.png: CylinderChannel fluid domain, boundary coloured by patch."""
 from __future__ import annotations
 
-import numpy as np
-
 import common as c
+import numpy as np
 
 ZSCALE = 10.0  # thickness exaggeration; stated in the caption
 XCUT = 0.75   # front patch removed for x < XCUT (cutaway)

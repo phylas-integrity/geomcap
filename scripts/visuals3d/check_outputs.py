@@ -1,10 +1,9 @@
 """Open every 3D output with Pillow: size, dimensions, frame count, non-blank check."""
 from __future__ import annotations
 
-import numpy as np
-from PIL import Image, ImageSequence
-
 import common as c
+import numpy as np
+from PIL import Image
 
 PNG_LIMIT, GIF_LIMIT = 800_000, 5_000_000
 

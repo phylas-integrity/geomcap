@@ -94,7 +94,7 @@ These rules are not negotiable. A PR that breaks one will not be merged.
 4. **Absolute magnitudes.** Report absolute values next to any ratio or percentage.
 5. **Determinism.** Fixed seeds everywhere (the Sobol seed is 1729, bootstrap seed 0), no
    network access at test time, Gmsh with one thread.
-6. **Lint.** `uv run ruff check geomcap tests tools examples` must be clean.
+6. **Lint.** `uv run ruff check geomcap tests tools examples scripts` must be clean.
 7. **Line endings.** LF for every text file, including every OpenFOAM dictionary
    (`.gitattributes` enforces it). Write files with `newline="\n"`.
 

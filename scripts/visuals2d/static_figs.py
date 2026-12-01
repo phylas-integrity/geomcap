@@ -14,7 +14,7 @@ import importlib
 import sys
 import textwrap
 
-from _vis import (BLUE, INK, INK2, ORANGE, RUNS, load_json, rel, save_png, style)
+from _vis import BLUE, INK, INK2, ORANGE, RUNS, load_json, rel, save_png, style
 
 FONT_SCALE = 1.22
 

@@ -86,5 +86,11 @@ extend-exclude = ["runs", ".venv"]
 select = ["E", "F", "W", "I", "B", "UP", "NPY"]
 ignore = ["E741"]
 
+[tool.ruff.lint.per-file-ignores]
+# Markdown and SVG text templates: their long lines are the generated files' lines, and
+# wrapping the string literals would change the output.
+"scripts/visuals2d/make_snippet.py" = ["E501"]
+"scripts/visuals2d/make_pipeline_svg.py" = ["E501"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["geomcap"]

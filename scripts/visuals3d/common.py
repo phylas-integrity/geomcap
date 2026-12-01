@@ -6,7 +6,6 @@ cameras, fixed frame counts, no random state.
 """
 from __future__ import annotations
 
-import io
 import json
 import os
 import shutil
@@ -175,7 +174,8 @@ def compose(render: Image.Image, title: str, subtitle: str, source: str,
         d.rounded_rectangle([x0, y0, x0 + lw, y0 + lh], 8, fill=(255, 255, 255), outline=RULE)
         for i, (name, col) in enumerate(legend):
             yy = y0 + 14 + 32 * i
-            d.rounded_rectangle([x0 + 16, yy + 2, x0 + 40, yy + 22], 4, fill=col, outline=(80, 80, 80))
+            d.rounded_rectangle([x0 + 16, yy + 2, x0 + 40, yy + 22], 4, fill=col,
+                                outline=(80, 80, 80))
             d.text((x0 + 52, yy), name, font=fl, fill=INK)
     for cb in colorbars or []:
         draw_colorbar(d, cb, head, r.height, width, pad)
@@ -229,7 +229,7 @@ def _msh_to_vtu(src: Path, dst: Path, cell_type: str) -> None:
 
     m = meshio.read(src)
     cells, tags = [], []
-    for cb, cd in zip(m.cells, m.cell_data["gmsh:physical"]):
+    for cb, cd in zip(m.cells, m.cell_data["gmsh:physical"], strict=True):
         if cb.type == cell_type:
             cells.append(cb.data)
             tags.append(cd)

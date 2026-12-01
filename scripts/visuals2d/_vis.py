@@ -22,8 +22,24 @@ import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import numpy as np  # noqa: E402
 from _common import (  # noqa: E402,F401
-    AQUA, BLUE, DIV, GREY, GRID, INK, INK2, ORANGE, ROOT, RUNS, SEQ, SEQ_ORANGE, VIOLET,
-    MissingData, load_json, need, rel, style,
+    AQUA,
+    BLUE,
+    DIV,
+    GREY,
+    GRID,
+    INK,
+    INK2,
+    ORANGE,
+    ROOT,
+    RUNS,
+    SEQ,
+    SEQ_ORANGE,
+    VIOLET,
+    MissingData,
+    load_json,
+    need,
+    rel,
+    style,
 )
 from PIL import Image  # noqa: E402
 

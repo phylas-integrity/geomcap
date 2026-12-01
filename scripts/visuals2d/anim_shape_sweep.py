@@ -14,8 +14,20 @@ r follows 50 mm - 1 mm * cos(2 pi k / N) (the range of the 9 solves), so the loo
 from __future__ import annotations
 
 import numpy as np
-from _vis import (BLUE, DIV, GRID, INK, INK2, ORANGE, RUNS, SEQ, fig_to_rgb, load_json,
-                  save_gif, style)
+from _vis import (
+    BLUE,
+    DIV,
+    GRID,
+    INK,
+    INK2,
+    ORANGE,
+    RUNS,
+    SEQ,
+    fig_to_rgb,
+    load_json,
+    save_gif,
+    style,
+)
 
 SRC = RUNS / "logs" / "l4" / "test_cd_smoothness_in_radius.json"
 N_FRAMES = 48
@@ -56,7 +68,6 @@ def main() -> list[str]:
     sdf_a = jax.jit(lambda t: cfdlab.sdf_on_grid(jnp.asarray(Ga), t))
     sdf_z = jax.jit(lambda t: cfdlab.sdf_on_grid(jnp.asarray(Gz), t))
     mask_z = jax.jit(lambda t: cfdlab.mask(jnp.asarray(Gz), t, eps))
-    th = np.linspace(0, 2 * np.pi, 361)
     rr = np.linspace(r_lo, r_hi, 200)
     norm = TwoSlopeNorm(0.0, -0.05, 0.06)
 

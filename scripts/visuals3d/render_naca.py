@@ -2,9 +2,8 @@
 3d_naca_snappy.png (Route B snappyHexMesh mesh around the airfoil, cropped)."""
 from __future__ import annotations
 
-import numpy as np
-
 import common as c
+import numpy as np
 
 ZSCALE = 10.0  # thickness exaggeration; stated in both captions
 STL = c.CACHE / "naca2412_solid.stl"

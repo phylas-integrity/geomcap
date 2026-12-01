@@ -20,8 +20,8 @@ def main():
     p = c.plotter()
     p.add_mesh(vol.extract_surface(algorithm=None), color="#dde2e9", show_edges=True, **c.MAT,
                edge_color=c.EDGE, line_width=0.6, smooth_shading=False)
-    a = p.add_mesh(body.extract_surface(algorithm=None), color=c.PATCH_COLORS["body"], show_edges=True,
-               edge_color="#5a1f1f", line_width=0.6, smooth_shading=False)
+    a = p.add_mesh(body.extract_surface(algorithm=None), color=c.PATCH_COLORS["body"],
+               show_edges=True, edge_color="#5a1f1f", line_width=0.6, smooth_shading=False)
     c.on_top(a)
     c.set_view(p, (0.38, -0.55, 0.75), up=(0, 1, 0), zoom=1.45)
     img = c.snap(p)

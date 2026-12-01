@@ -1,10 +1,8 @@
 """anim_channel_orbit.gif and anim_pressure_orbit.gif: looping camera orbits about the cylinder."""
 from __future__ import annotations
 
-import numpy as np
-from PIL import ImageDraw
-
 import common as c
+from PIL import ImageDraw
 
 SIZE = (720, 405)
 N_FRAMES = 40
