@@ -63,9 +63,11 @@ These rules apply to every acceptance test and to every reported number.
   `pyproject.toml`, and `uv.lock` is committed.
 - JAX runs on CPU with `jax_enable_x64=True`, set on `import geomcap`.
 - Pinned versions of the main dependencies: build123d 0.13.0, cadquery-ocp 8.0.1.1.0,
-  gmsh 4.15.2, manifold3d 3.5.2, pytetwild 0.4.2, foamlib 1.10.5, classy-blocks 1.12.1,
+  gmsh 4.15.2, manifold3d 3.5.5, pytetwild 0.4.2, foamlib 1.10.6, classy-blocks 1.12.2,
   jax/jaxlib 0.12.1, numpy 2.5.5, scipy 1.18.1, trimesh 5.2.2, meshio 5.3.5, pyvista 0.49.3.
-  Dev: pytest 9.2.0, pytest-xdist 3.8.0, ruff 0.17.6.
+  Dev: pytest 9.2.0, pytest-xdist 3.8.0, pytest-cov 7.1.0, coverage 7.17.5, ruff 0.17.6.
+  (0.1.0 was validated with manifold3d 3.5.2, foamlib 1.10.5 and classy-blocks 1.12.1; the
+  bumps were checked with the full suite including OpenFOAM, see `CHANGELOG.md`.)
 
 ### 3.2 Platform
 

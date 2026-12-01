@@ -39,6 +39,10 @@ Planned as 0.2.0. No v0.1.0 default, gate or tolerance changed.
 
 ### Changed
 
+- Dependencies: manifold3d 3.5.2 → 3.5.5, foamlib 1.10.5 → 1.10.6, classy-blocks
+  1.12.1 → 1.12.2. The full local suite, including the OpenFOAM tests, passed on the
+  bumped lock: 273 passed, 0 failed, 0 skipped (`pytest -n 3`, Windows, Docker).
+  `LICENSES.md` regenerated.
 - pytest-xdist distributes by file (`--dist loadfile` in the default options), so tests
   that share a module fixture over fixed case directories run in one worker
   (`docs/decisions/hygiene.md` H-003).
