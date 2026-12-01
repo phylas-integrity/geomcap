@@ -1,0 +1,18 @@
+{
+  "test": "tests/l2_diff/test_gate_eikonal.py::test_eikonal_box",
+  "measured_max_abs": 2.220446049250313e-16,
+  "tolerance": 1e-08,
+  "passed": true,
+  "n_points": 9997,
+  "n_excluded": 3,
+  "exclusion": "interior points with |q_x - q_y| < 1e-3 min(half_size)",
+  "center": [
+    0.3,
+    0.1
+  ],
+  "half_size": [
+    0.2,
+    0.05
+  ],
+  "seed": 1
+}

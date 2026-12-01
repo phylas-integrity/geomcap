@@ -1,0 +1,15 @@
+{
+  "test": "tests/l2_diff/test_gate_eikonal.py::test_eikonal_circle",
+  "measured_max_abs": 2.220446049250313e-16,
+  "tolerance": 1e-08,
+  "passed": true,
+  "n_points": 9999,
+  "n_excluded": 1,
+  "exclusion": "|x - c| < 0.05 r (medial axis = centre)",
+  "center": [
+    0.2,
+    0.2
+  ],
+  "r": 0.05,
+  "seed": 0
+}
