@@ -201,22 +201,24 @@ def fig_level2(s: dict) -> str | None:
     ax.grid(axis="y", color=GRID, zorder=0)
     ax.legend(fontsize=8)
     ax = axs[1]
-    for k, (lev, col) in enumerate((("level1", BLUE), ("level2", ORANGE))):
-        m = c[lev]
-        ax.errorbar([k], [m["mean"]], yerr=[[m["mean"] - m["mean_ci95"][0]],
-                                            [m["mean_ci95"][1] - m["mean"]]],
-                    fmt="o", color=col, ms=7, capsize=5, elinewidth=2,
-                    label=f"{lev}: mean {m['mean']:.4f}, std {m['std']:.4f}")
-    ax.set_xticks([0, 1], ["level 1", "level 2"])
-    ax.set_xlim(-0.6, 1.6)
-    ax.set_ylabel("subset mean C_D (95 % CI)")
-    ax.set_title(f"|Δmean| {c['abs_mean_bias']:.4f} = "
-                 f"{c['abs_mean_bias_over_mc256_mean_ci_width']:.2f}× the N = 256 mean-CI "
-                 f"width\n|Δstd| {c['abs_std_bias']:.5f} = "
-                 f"{c['abs_std_bias_over_mc256_std_ci_width']:.2f}× the std-CI width",
+    mc = s["mc"]
+    vals = [c["abs_mean_bias"], mc["mean_ci95_width"], c["abs_std_bias"], mc["std_ci95_width"]]
+    labs = ["|Δmean| L1 − L2", "mean CI width\n(N = 256, L1)", "|Δstd| L1 − L2",
+            "std CI width\n(N = 256, L1)"]
+    cols = [ORANGE, BLUE, ORANGE, BLUE]
+    y = np.arange(4)
+    ax.barh(y, vals, color=cols, height=0.55, zorder=2)
+    ax.set_xscale("log")
+    ax.set_xlim(min(vals) / 3, max(vals) * 12)
+    for i, v in enumerate(vals):
+        ax.text(v * 1.3, i, f"{v:.3g}", va="center", fontsize=8, color=INK)
+    ax.set_yticks(y, labs, fontsize=8)
+    ax.invert_yaxis()
+    ax.grid(axis="x", color=GRID, zorder=0)
+    ax.set_xlabel("C_D (log scale)")
+    ax.set_title(f"Bias vs MC uncertainty: mean {c['abs_mean_bias_over_mc256_mean_ci_width']:.3f}×,"
+                 f" std {c['abs_std_bias_over_mc256_std_ci_width']:.4f}× the CI width",
                  fontsize=9)
-    ax.grid(axis="y", color=GRID)
-    ax.legend(fontsize=7.5, loc="lower center")
     _foot(fig, "docs/assets/data/study_uq_summary.json (level2_check), from "
                "study_uq_level1.json and study_uq_level2.json")
     return _save(fig, "level2")
