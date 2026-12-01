@@ -1,0 +1,15 @@
+{
+  "Cd_forceCoeffs": 5.584498554929,
+  "Cd_from_forces": 5.584498555209999,
+  "rel_diff_Cd": 5.0317718074671405e-11,
+  "Cl_forceCoeffs": 0.01027702188594,
+  "Cl_from_forces": 0.010277021886449996,
+  "rel_diff_Cl": 4.9624936533925994e-11,
+  "F_x_N": 0.0001116899711042,
+  "F_y_N": 2.05540437729e-07,
+  "w": 0.01,
+  "F_x_pressure_N": 7.236902879897e-05,
+  "F_x_viscous_N": 3.932094230519e-05,
+  "tolerance_rel": 1e-08,
+  "passed": true
+}

@@ -1,0 +1,52 @@
+{
+  "levels": [
+    0,
+    1,
+    2
+  ],
+  "n_cells": [
+    2240,
+    8960,
+    35840
+  ],
+  "C_D": [
+    5.595242667714,
+    5.588796356613,
+    5.584498554929
+  ],
+  "C_L": [
+    0.007843971829737,
+    0.009622206456188,
+    0.01027702188594
+  ],
+  "differences": [
+    0.006446311101000468,
+    0.004297801684000291
+  ],
+  "refinement_ratio": 2.0,
+  "observed_order": 0.5848749018210317,
+  "C_D_richardson": 5.575901385575753,
+  "C_D_richardson_rel_error_vs_ref": 0.0006449707723358173,
+  "wall_time_s": [
+    29.78612190001877,
+    33.8276196999941,
+    374.1364891999983
+  ],
+  "solver_execution_time_s": [
+    7.48,
+    20.02,
+    344.73
+  ],
+  "iterations": [
+    355,
+    414,
+    846
+  ],
+  "converged": [
+    true,
+    true,
+    true
+  ],
+  "tolerance": "same sign of successive differences, shrinking magnitude",
+  "passed": true
+}
