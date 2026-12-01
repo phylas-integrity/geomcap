@@ -81,5 +81,7 @@ nav:
   - Demos:
       - 2D: demos/2d.md
       - 3D: demos/3d.md
+  - Studies:
+      - CFD accuracy: studies/cfd-accuracy.md
   - Report: build-report.md
   - Contract: CONTRACT.md
