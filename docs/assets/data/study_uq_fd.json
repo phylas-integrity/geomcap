@@ -1,0 +1,128 @@
+{
+ "quantity": "C_D (Route A, level 1, CylinderChannel)",
+ "names": [
+  "cx",
+  "cy",
+  "r"
+ ],
+ "fd_steps": {
+  "cx": 0.001,
+  "cy": 0.001,
+  "r": 0.0005
+ },
+ "point_order": "moments.fd_points: [theta_bar, +h0 e0, -h0 e0, +h1 e1, ...]",
+ "run": {
+  "n_skipped_valid": 0,
+  "n_solved_in_last_invocation": 7,
+  "last_invocation_wall_time_s": 1156.5876195,
+  "workers": 2
+ },
+ "env": {
+  "python": "3.12.9",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "openfoam_image": "opencfd/openfoam-default:2512@sha256:33fb575aa9980d2bc42fd58c75ae698c489293ba30c991380fe3f899c622f319"
+ },
+ "script": "scripts/studies/uq/run_study.py fd",
+ "raw_outputs": "runs/studies/uq/fd/<label>/solve.json (git-ignored)",
+ "points": [
+  {
+   "label": "center",
+   "theta": [
+    0.2,
+    0.2,
+    0.05
+   ],
+   "C_D": 5.588796356613,
+   "C_L": 0.009622206456188,
+   "iterations": 414,
+   "n_cells": 8960,
+   "solve_wall_time_s": 184.01249580000012,
+   "solver_execution_time_s": 38.95
+  },
+  {
+   "label": "cx+",
+   "theta": [
+    0.201,
+    0.2,
+    0.05
+   ],
+   "C_D": 5.582950009632,
+   "C_L": 0.00980051372532,
+   "iterations": 413,
+   "n_cells": 8960,
+   "solve_wall_time_s": 189.54259049999973,
+   "solver_execution_time_s": 38.35
+  },
+  {
+   "label": "cx-",
+   "theta": [
+    0.199,
+    0.2,
+    0.05
+   ],
+   "C_D": 5.594775121505,
+   "C_L": 0.009438840385526,
+   "iterations": 414,
+   "n_cells": 8960,
+   "solve_wall_time_s": 111.59740220000003,
+   "solver_execution_time_s": 42.0
+  },
+  {
+   "label": "cy+",
+   "theta": [
+    0.2,
+    0.201,
+    0.05
+   ],
+   "C_D": 5.588856462058,
+   "C_L": 0.007668205003341,
+   "iterations": 413,
+   "n_cells": 8960,
+   "solve_wall_time_s": 92.3051961000001,
+   "solver_execution_time_s": 41.629999999999995
+  },
+  {
+   "label": "cy-",
+   "theta": [
+    0.2,
+    0.199,
+    0.05
+   ],
+   "C_D": 5.588723210837,
+   "C_L": 0.01159990153424,
+   "iterations": 414,
+   "n_cells": 8960,
+   "solve_wall_time_s": 165.11660949999987,
+   "solver_execution_time_s": 38.95
+  },
+  {
+   "label": "r+",
+   "theta": [
+    0.2,
+    0.2,
+    0.0505
+   ],
+   "C_D": 5.653685100627,
+   "C_L": 0.01031315726044,
+   "iterations": 413,
+   "n_cells": 8960,
+   "solve_wall_time_s": 162.5296217,
+   "solver_execution_time_s": 42.980000000000004
+  },
+  {
+   "label": "r-",
+   "theta": [
+    0.2,
+    0.2,
+    0.0495
+   ],
+   "C_D": 5.524566694998,
+   "C_L": 0.00895653570265,
+   "iterations": 414,
+   "n_cells": 8960,
+   "solve_wall_time_s": 357.28744860000006,
+   "solver_execution_time_s": 56.81
+  }
+ ]
+}
