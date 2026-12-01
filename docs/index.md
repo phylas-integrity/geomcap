@@ -60,5 +60,8 @@ The radius carries 99.17 % of the first-order variance (∂C_D/∂r = 129.118 pe
   `shape_gradient` for JAX solvers.
 - **[Validation](validation.md)** and the **[report](build-report.md)**: every gate, tolerance and
   measured value.
+- **[Theory book](https://phylas-integrity.github.io/geomcap/theory/)**: the mathematics behind
+  the pipeline (signed distance, smoothed masks, shape derivatives, meshing, flow and UQ), with
+  definitions, proofs and executable notebooks.
 
 </div>

@@ -83,3 +83,5 @@ nav:
       - 3D: demos/3d.md
   - Report: build-report.md
   - Contract: CONTRACT.md
+  # The Jupyter Book theory book (book/), deployed at /theory/ by .github/workflows/docs.yml.
+  - Theory book: https://phylas-integrity.github.io/geomcap/theory/
