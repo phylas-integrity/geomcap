@@ -36,7 +36,9 @@ values to all printed digits (5.595243 / 5.588796 / 5.584499).
 **Decision.** Roache's grid convergence index with safety factor Fs = 1.25 (three-grid
 study), refinement ratio 2: `GCI_fine = Fs |(f_fine - f_med) / f_fine| / (r^p - 1)` with
 the observed order p of the triplet; asymptotic-range check
-`GCI_med / (r^p GCI_fine)` (1 in the asymptotic range).
+`GCI_med / (r^p GCI_fine)`. With p from the same three grids that ratio equals
+`f_fine / f_med` identically, so it is reported but not used as evidence; the drift of p
+between the 0-1-2 and 1-2-3 triplets is.
 **Evidence.** `scripts/studies/cfd/common.py::triplet`.
 **Owner.** cfd-accuracy
 
@@ -123,6 +125,20 @@ Tests: `test_org_flavour_dictionaries`, `test_read_force_coeffs_org_file_name`,
 `volume_mesh(..., **worker_options)`. When a key is absent the Gmsh default is untouched.
 Defaults not changed; see CFD-010.
 **Evidence.** `tests/l3_mesh/test_gmsh_optimize_options.py`; `runs/studies/cfd/slivers.json`.
+**Owner.** cfd-accuracy
+
+## CFD-010 Gmsh defaults kept
+**Decision.** The Gmsh defaults are not changed. `optimize_netgen=1` is documented as the
+opt-in fix for slivers in thin extrusions, and h <= w/2 as the size rule that avoids them.
+**Reason.** The v0.1.0 quality gate (no inverted tet, minimum SJ reported) already passes.
+Netgen changes the tet counts (+0.3% to +24%) that the L3 volume-convergence gate and the
+pipeline numbers are based on, meshes up to 8 times slower, and still leaves a
+minimum SJ of 7.50e-4 on the Naca4 solid at h = 0.01. Whether every L3 gate still passes
+with Netgen on was not run, so the evidence for a default change is incomplete.
+**Evidence.** `runs/studies/cfd/slivers.json`: fluid h = 0.04 min SJ 4.65e-5 (default) ->
+0.0269 (Netgen) -> 0.125 (Netgen + threshold 0.6); h = 0.01 6.27e-4 -> 0.0996; h = 0.005
+(= w/2) 0.176 with the defaults (405625 tets); Naca4 solid 6.44e-5 -> 7.50e-4 -> 1.20e-3;
+`optimize_threshold=0.6` alone leaves the minimum unchanged on the fluid.
 **Owner.** cfd-accuracy
 
 ## Hypotheses, untested
