@@ -1,0 +1,21 @@
+{
+  "test": "tests/l2_diff/test_gate_velocity.py::test_naca_velocity_routes_agree[0.02_0.4_0.12_0.0]",
+  "theta": [
+    0.02,
+    0.4,
+    0.12,
+    0.0
+  ],
+  "n_points": 256,
+  "n_excluded_vertex_points": 1,
+  "max_abs_diff": 3.3306690738754696e-16,
+  "max_abs_diff_per_param": {
+    "m": 3.3306690738754696e-16,
+    "p": 3.2959746043559335e-17,
+    "t": 1.6653345369377348e-16,
+    "alpha": 1.1102230246251565e-16
+  },
+  "scale_max_abs_Vn": 0.9990937223896995,
+  "tolerance_rel": 1e-09,
+  "passed": true
+}
