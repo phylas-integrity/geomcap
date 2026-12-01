@@ -7,6 +7,64 @@ change public interfaces.
 
 ## [Unreleased]
 
+Planned as 0.2.0. No v0.1.0 default, gate or tolerance changed.
+
+### Added
+
+- **Post-release studies** (docs site, *Studies*): shape uncertainty extended to N = 256
+  Sobol realisations, with a level-2 spot check (`docs/studies/uq-256.md`), and a CFD
+  accuracy study: Route A refined to level 3, a diagnosis of the low observed order, Route B
+  solved for NACA 2412 at Re = 1000, the openfoam.org dictionaries run on OpenFOAM 11, and
+  sliver tets (`docs/studies/cfd-accuracy.md`). README "Studies" and REPORT §6b summarise
+  them.
+- **Theory book** (Jupyter Book, `book/`), published at
+  [/theory/](https://phylas-integrity.github.io/geomcap/theory/).
+- `geomcap.uq.moments.second_order(fo, Sigma, *, central_moment4=None)`: second-order mean
+  and std from the diagonal of the finite-difference Hessian.
+- Opt-in options, all with unchanged defaults: Route A levels 3 and 4
+  (`foam_blocks.EXTENDED_LEVELS`), `foam_blocks.level_spec(level, **overrides)` and
+  `write_case(..., block_spec=..., grad_scheme=...)`; `foam_runner.docker_runner(image,
+  container, *, env_script=..., user=..., probe_timeout=...)` for a second image; the Gmsh
+  optimiser keys `optimize`, `optimize_netgen` and `optimize_threshold` through
+  `volume_mesh(..., **worker_options)`.
+- PEP 561 marker `geomcap/py.typed` and the `Typing :: Typed` classifier.
+- CI: an OpenFOAM workflow (`.github/workflows/openfoam.yml`; weekly, on demand and on
+  pull requests that touch the runner) that pulls the image by digest and fails rather than
+  skips when no runner is available; line coverage in the job summary (pytest-cov); a
+  release workflow for PyPI trusted publishing, which stays skipped until the repository
+  variable `PYPI_PUBLISH` is set (CONTRIBUTING, "Releasing"); `.zenodo.json`.
+- Pre-commit hooks (`.pre-commit-config.yaml`): ruff check, whitespace, YAML and a 5 MB
+  file limit; ruff format is a manual stage.
+- `scripts/checks/tetwild_boundary.py`: repeatable check of the pytetwild fallback boundary.
+
+### Changed
+
+- pytest-xdist distributes by file (`--dist loadfile` in the default options), so tests
+  that share a module fixture over fixed case directories run in one worker
+  (`docs/decisions/hygiene.md` H-003).
+- `scripts/` is linted in CI. Mermaid 11.17.2 is vendored for the docs site (no CDN).
+  `hatchling` is pinned in `build-system`. GitHub Actions: checkout v7, setup-uv v7,
+  upload-artifact v7, download-artifact v8.
+- The runtime import-isolation contract test also covers `geomcap.discretize.mesh_util`,
+  `discretize.volume` and `discretize.foam_case`, which the theory book imports.
+
+### Fixed
+
+- openfoam.org flavour: `libs ("libforces.so")`, the `forceCoeffs.dat` file name and
+  `Time = Ns` log lines (CFD-008).
+- Under `pytest -n`, the route A gate tests could solve the same case directories in two
+  workers at once and fail on a truncated solve (H-003).
+- 3D demo viewer: the camera now frames each model beside the control panel; the 2D and 3D
+  demo pages show a screenshot from a headless-browser render.
+
+### Documentation
+
+- L5-001 correction: scipy's scrambled Sobol uses LMS+shift, not Owen scrambling.
+- REPORT §5 hypotheses on the low order, the openfoam.org dictionaries and the sliver tets
+  are resolved by the CFD study; §4 deviation 12 notes that Route B is solved.
+- Notes on the conservative bootstrap interval for the std, the `ddof=1` bias on a Sobol
+  design, and the non-watertight boundary of the pytetwild fallback mesh (H-004).
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
