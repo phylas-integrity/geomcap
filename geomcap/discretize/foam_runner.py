@@ -95,13 +95,27 @@ def _shell_cmd(argv: list[str], log_name: str, timeout: float | None) -> str:
     return f"{cmd} > {shlex.quote(log_name)} 2>&1"
 
 
+def _exec_argv(container: str, script: str, env_script: str = "", user: str = "") -> list[str]:
+    """``docker exec`` argv for a login-shell bash script; ``env_script`` is sourced first
+    (images whose login shell does not load OpenFOAM, e.g. the openfoam.org images, whose
+    ``/etc/bash.bashrc`` sources it only for interactive shells)."""
+    if env_script:
+        script = f"source {shlex.quote(env_script)} >/dev/null 2>&1; {script}"
+    return ["docker", "exec", *(["-u", user] if user else []), container, "bash", "-lc",
+            script]
+
+
 class DockerRunner:
     """``docker exec`` into one long-lived container; cases copied with ``docker cp``."""
 
     name = "docker"
 
     def __init__(self, container: str, image: str, flavour: str, version: str,
-                 project_dir: str = "", digest: str = "", image_id: str = ""):
+                 project_dir: str = "", digest: str = "", image_id: str = "",
+                 env_script: str = "", user: str = ""):
+        self.env_script = env_script   # sourced before every command ("" = none)
+        self.user = user               # docker exec -u ("" = the image's user)
+        self.probe_timeout = _PROBE_TIMEOUT   # docker_runner() raises it
         self.container = container
         self.image = image
         self.flavour = flavour
@@ -117,7 +131,8 @@ class DockerRunner:
     # -- low level ---------------------------------------------------------------------
     def exec(self, script: str, timeout: float | None = None) -> subprocess.CompletedProcess:
         """Run a bash script in a login shell (OpenFOAM environment loaded)."""
-        return _run(["docker", "exec", self.container, "bash", "-lc", script], timeout=timeout)
+        return _run(_exec_argv(self.container, script, self.env_script, self.user),
+                    timeout=timeout)
 
     def remote_dir(self, case_dir: Path) -> str:
         return f"{CONTAINER_ROOT}/{case_id(case_dir)}"
@@ -127,7 +142,7 @@ class DockerRunner:
         sleep); recreate it from the image if it was removed. No remote state is assumed:
         every ``run`` copies the case in afresh and recreates ``/cases``."""
         r = _run(["docker", "inspect", "-f", "{{.State.Running}}", self.container],
-                 timeout=_PROBE_TIMEOUT)
+                 timeout=self.probe_timeout)
         if r.returncode == 0 and r.stdout.strip() == "true":
             return
         if r.returncode == 0:
@@ -252,21 +267,22 @@ def probe_log() -> list[str]:
     return list(_PROBE_LOG)
 
 
-def _probe_docker(image: str | None = None, container: str | None = None
-                  ) -> DockerRunner | None:
+def _probe_docker(image: str | None = None, container: str | None = None,
+                  env_script: str = "", user: str = "",
+                  probe_timeout: float = _PROBE_TIMEOUT) -> DockerRunner | None:
     image = image or os.environ.get("GEOMCAP_FOAM_IMAGE", DEFAULT_IMAGE)
     container = container or os.environ.get("GEOMCAP_FOAM_CONTAINER", DEFAULT_CONTAINER)
     if shutil.which("docker") is None:
         _PROBE_LOG.append("docker: executable not on PATH")
         return None
     try:
-        r = _run(["docker", "version", "--format", "{{.Server.Version}}"], timeout=_PROBE_TIMEOUT)
+        r = _run(["docker", "version", "--format", "{{.Server.Version}}"], timeout=probe_timeout)
         if r.returncode != 0 or not r.stdout.strip():
             _PROBE_LOG.append(f"docker: engine not answering: {r.stderr.strip()[:300]}")
             return None
         # never pull at probe time: the image must already be present
         r = _run(["docker", "image", "inspect", image, "--format",
-                  "{{.Id}}|{{json .RepoDigests}}"], timeout=_PROBE_TIMEOUT)
+                  "{{.Id}}|{{json .RepoDigests}}"], timeout=probe_timeout)
         if r.returncode != 0:
             _PROBE_LOG.append(f"docker: image {image} not present locally (not pulling)")
             return None
@@ -277,7 +293,7 @@ def _probe_docker(image: str | None = None, container: str | None = None
                               f"not the pinned {want}")
             return None
         r = _run(["docker", "inspect", "-f", "{{.State.Running}}|{{.Image}}", container],
-                 timeout=_PROBE_TIMEOUT)
+                 timeout=probe_timeout)
         running, _, cont_image = r.stdout.strip().partition("|")
         if r.returncode == 0 and cont_image != image_id:
             _PROBE_LOG.append(f"docker: container {container} runs image {cont_image}, not "
@@ -296,9 +312,9 @@ def _probe_docker(image: str | None = None, container: str | None = None
                 _PROBE_LOG.append(f"docker: cannot start container: {r.stderr.strip()[:300]}")
                 return None
         for _ in range(10):  # a concurrent creator may still be starting it
-            r = _run(["docker", "exec", container, "bash", "-lc",
-                      'echo "GEOMCAP|$WM_PROJECT_VERSION|$WM_PROJECT_DIR"'],
-                     timeout=_PROBE_TIMEOUT)
+            r = _run(_exec_argv(container,
+                                'echo "GEOMCAP|$WM_PROJECT_VERSION|$WM_PROJECT_DIR"',
+                                env_script, user), timeout=probe_timeout)
             if r.returncode == 0:
                 break
             time.sleep(1.0)
@@ -308,7 +324,7 @@ def _probe_docker(image: str | None = None, container: str | None = None
             return None
         version, pdir = m.group(1).strip(), m.group(2).strip()
         return DockerRunner(container, image, flavour_from_version(version), version, pdir,
-                            digest, image_id)
+                            digest, image_id, env_script, user)
     except (subprocess.TimeoutExpired, OSError) as exc:
         _PROBE_LOG.append(f"docker: {type(exc).__name__}: {exc}")
         return None
@@ -342,16 +358,23 @@ def _probe_wsl() -> WslRunner | None:
         return None
 
 
-def docker_runner(image: str, container: str) -> DockerRunner | None:
+def docker_runner(image: str, container: str, *, env_script: str = "",
+                  user: str = "", probe_timeout: float = 120.0) -> DockerRunner | None:
     """A ``DockerRunner`` for another image (e.g. an openfoam.org image), in its own
     container, probed like the default backend (never pulls; a digest in ``image`` is
-    enforced). Not cached and independent of ``get_runner()``, whose default image is
-    unchanged. Returns None, with the reason in ``probe_log()``, if unavailable."""
+    enforced). ``env_script`` is sourced before every command and ``user`` is passed to
+    ``docker exec -u`` (the openfoam.org images need ``/opt/openfoam<N>/etc/bashrc`` and
+    ``root``, because their default user cannot create ``/cases``). Not cached and
+    independent of ``get_runner()``, whose default image is unchanged. Returns None, with
+    the reason in ``probe_log()``, if unavailable."""
     if container == DEFAULT_CONTAINER:
         raise ValueError(f"use a container name other than {DEFAULT_CONTAINER!r}, which "
                          "belongs to the default image")
     _PROBE_LOG.clear()
-    return _probe_docker(image, container)
+    runner = _probe_docker(image, container, env_script, user, probe_timeout)
+    if runner is not None:
+        runner.probe_timeout = probe_timeout
+    return runner
 
 
 @functools.lru_cache(maxsize=1)

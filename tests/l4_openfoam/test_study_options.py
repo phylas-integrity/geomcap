@@ -108,3 +108,53 @@ def test_docker_runner_without_docker_returns_none(monkeypatch):
         is None
     assert any("docker" in m for m in foam_runner.probe_log())
     assert openfoam.docker_runner is foam_runner.docker_runner
+
+
+def test_exec_argv_env_script_and_user():
+    a = foam_runner._exec_argv("c1", "echo hi")
+    assert a == ["docker", "exec", "c1", "bash", "-lc", "echo hi"]
+    b = foam_runner._exec_argv("c2", "echo hi", "/opt/openfoam11/etc/bashrc", "root")
+    assert b[:5] == ["docker", "exec", "-u", "root", "c2"]
+    assert b[-1] == "source /opt/openfoam11/etc/bashrc >/dev/null 2>&1; echo hi"
+
+
+def test_org_flavour_dictionaries(tmp_path):
+    """openfoam.org (checked against OpenFOAM-11, docs/decisions/cfd-accuracy.md): quoted
+    library names, foamRun, forceCoeffs.dat in the extension loop; .com unchanged."""
+    g = CylinderChannel()
+    org = openfoam.write_case(g, tmp_path / "org", level=0, flavour="openfoam.org")
+    com = openfoam.write_case(g, tmp_path / "com", level=0)
+    cd_org = (org / "system" / "controlDict").read_text(encoding="utf-8")
+    cd_com = (com / "system" / "controlDict").read_text(encoding="utf-8")
+    assert 'libs ("libforces.so");' in cd_org and "libs (forces);" in cd_com
+    assert "foamRun" in cd_org and "incompressibleFluid" in cd_org
+    assert "forceCoeffs.dat" in (org / "Allsolve").read_text(encoding="utf-8")
+    assert "coefficient.dat" in (com / "Allsolve").read_text(encoding="utf-8")
+    assert (org / "constant" / "physicalProperties").exists()
+    assert (org / "constant" / "momentumTransport").exists()
+
+
+def test_read_force_coeffs_org_file_name(tmp_path):
+    from geomcap.discretize import foam_parse
+
+    d = tmp_path / "postProcessing" / "forceCoeffs" / "0"
+    d.mkdir(parents=True)
+    (d / "forceCoeffs.dat").write_text("# Time Cm Cd Cl Cl(f) Cl(r)\n1 0.1 5.5 0.01 0 0\n"
+                                       "2 0.1 5.6 0.02 0 0\n", encoding="utf-8")
+    c = foam_parse.read_force_coeffs(tmp_path)
+    np.testing.assert_allclose(c["Cd"], [5.5, 5.6])
+    np.testing.assert_allclose(c["Cl"], [0.01, 0.02])
+
+
+def test_parse_solver_log_org_time_lines():
+    from geomcap.discretize import foam_parse
+
+    body = ("smoothSolver:  Solving for Ux, Initial residual = 1e-3, Final residual = 1e-5, "
+            "No Iterations 2\nGAMG:  Solving for p, Initial residual = 2e-3, Final residual "
+            "= 1e-5, No Iterations 3\n")
+    org = "".join(f"Time = {i}s\n\n{body}" for i in (1, 2, 3))
+    com = "".join(f"Time = {i}\n\n{body}" for i in (1, 2, 3))
+    for text in (org, com):
+        r = foam_parse.parse_solver_log(text)
+        assert r["iterations"] == 3
+        assert r["final_residuals"] == {"Ux": 1e-3, "p": 2e-3}
