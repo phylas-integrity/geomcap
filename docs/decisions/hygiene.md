@@ -42,3 +42,29 @@ hook can move to the default stage.
 would be reformatted, 26 files already formatted" (ruff 0.17.6).
 
 **Owner.** hygiene.
+
+## H-003 Tests sharing the route A fixture run in one xdist worker
+
+**Decision.** The three tests that use the module fixture `route_a_levels`
+(`test_route_a_finest_cd_cl`, `test_route_a_monotone_convergence`,
+`test_force_coeffs_definition_matches_raw_forces`) are marked
+`xdist_group("l4_route_a_levels")`, and `--dist loadgroup` is added to pytest's default
+options. No tolerance or assertion changed.
+
+**Reason.** Under `pytest -n`, the default `load` distribution may place these tests on
+different workers. Each worker then builds its own module fixture, and both solve the same
+fixed directories `runs/test/l4/gate/routeA_L{0,1,2}` at the same time; the Docker runner maps
+a host directory to one container directory and `copy_in` starts with `rm -rf` of it, so one
+run can delete the other's case while it solves.
+
+**Evidence.** The first two runs of `.github/workflows/openfoam.yml` (ubuntu-latest, `-n 2`,
+runs 46566099085 and 46567720615) failed both route A gates with identical numbers: level 2
+stopped after 387 iterations (initial residuals Ux 3.27e-6, Uy 3.11e-6, p 2.09e-6, not
+converged); `log.simpleFoam` ends in the middle of iteration 387; `log.Allsolve` holds only
+the runner's placeholder "no log produced; exit 3" (exit 3 is the solve script's "cannot
+determine latest time" branch); and `test_force_coeffs_definition_matches_raw_forces`, which
+uses the same fixture, passed in the same run. The local 0.1.0 run with `-n 3` passed
+(REPORT §6), which is consistent with those tests having shared a worker there. The fix is
+confirmed when the openfoam workflow passes with it (see the PR for the run id).
+
+**Owner.** hygiene.
