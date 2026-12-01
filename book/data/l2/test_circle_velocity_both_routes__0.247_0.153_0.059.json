@@ -1,0 +1,22 @@
+{
+  "test": "tests/l2_diff/test_gate_velocity.py::test_circle_velocity_both_routes[0.247_0.153_0.059]",
+  "theta": [
+    0.247,
+    0.153,
+    0.059
+  ],
+  "n_points": 128,
+  "tolerance": 1e-10,
+  "passed": true,
+  "explicit_max_abs_err": {
+    "cx": 3.885780586188048e-16,
+    "cy": 4.440892098500626e-16,
+    "r": 2.220446049250313e-16
+  },
+  "implicit_max_abs_err": {
+    "cx": 3.885780586188048e-16,
+    "cy": 4.440892098500626e-16,
+    "r": 2.220446049250313e-16
+  },
+  "expected": "V.n_r = 1, V.n_cx = n_x, V.n_cy = n_y (analytic normals)"
+}
