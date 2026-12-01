@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0  # no floating v10 tag exists upstream
+      - uses: astral-sh/setup-uv@v7  # no floating v10 tag exists upstream
         with:
           python-version: "3.12"
       - uses: actions/configure-pages@v6
