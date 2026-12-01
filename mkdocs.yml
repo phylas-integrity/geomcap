@@ -47,6 +47,12 @@ theme:
 plugins:
   - search
 
+# Mermaid is vendored (MIT, docs/assets/javascripts/vendor/mermaid.LICENSE) so the site makes
+# no CDN request: MkDocs Material uses an already-loaded `mermaid` instead of fetching
+# mermaid@11 from unpkg. Bump by replacing the file and this path together.
+extra_javascript:
+  - assets/javascripts/vendor/mermaid-11.17.2.min.js
+
 markdown_extensions:
   - admonition
   - attr_list
