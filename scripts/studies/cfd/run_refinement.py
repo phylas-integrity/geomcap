@@ -45,7 +45,28 @@ def summary() -> dict:
         t = triplet(a["C_L"], b["C_L"], c["C_L"])
         t["levels"] = [a["level"], b["level"], c["level"]]
         trip_cl.append(t)
+    est = None
+    by = {r["level"]: r for r in rows}
+    if 2 in by and 3 in by and 4 not in by:
+        a, b = by[2], by[3]
+        cpu_it = [a["solver_execution_time_s"] / a["iterations"],
+                  b["solver_execution_time_s"] / b["iterations"]]
+        f_cpu, f_it = cpu_it[1] / cpu_it[0], b["iterations"] / a["iterations"]
+        est = {"method": "extrapolate the level 2 -> 3 growth of solver CPU time per "
+                         "iteration and of iteration count one more level (serial solve)",
+               "cpu_per_iteration_s": {"L2": cpu_it[0], "L3": cpu_it[1]},
+               "growth_cpu_per_iteration": f_cpu, "growth_iterations": f_it,
+               "L4_iterations_est": b["iterations"] * f_it,
+               "L4_cpu_s_est": b["iterations"] * f_it * cpu_it[1] * f_cpu,
+               "L4_cpu_s_est_if_L3_iterations": b["iterations"] * cpu_it[1] * f_cpu,
+               "limit_s": 3 * 3600.0}
+        est["decision"] = ("level 4 not run: the estimate exceeds the 3 h limit"
+                           if est["L4_cpu_s_est_if_L3_iterations"] > est["limit_s"]
+                           else "level 4 within the limit")
     out = {"study": "route A refinement, nominal theta (0.2, 0.2, 0.05)",
+           "level4_cost_estimate": est,
+           "wall_time_note": ("level 3 solve wall time includes a host hibernation "
+                              "(about 10.8 h); use solver_execution_time_s (CPU)"),
            "reference": {"C_D": REF_CD, "C_L": REF_CL,
                          "source": "Schaefer & Turek (1996), DFG benchmark 2D-1"},
            "gci_safety_factor": 1.25, "refinement_ratio": 2.0,
