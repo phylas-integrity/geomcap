@@ -111,13 +111,26 @@ def fig_diagnosis() -> str | None:
     ax = axes[0]
     ax.grid(axis="y", color=GRID, zorder=0)
     ax.axhline(REF_CD, color=ORANGE, lw=1, ls=":", zorder=1)
+    l123 = {k: v for k, v in (d.get("families_L123") or {}).items() if v is not None}
     for k, v in fam.items():
         p = v["triplet_C_D"].get("p")
-        ls = "--" if k == "lup" else "-"
-        ax.plot(v["n_cells"], v["C_D"], ls, color=colors.get(k, INK), marker="o", ms=5,
-                label=f"{labels.get(k, k)}; p = {p:.2f}" if p else f"{labels.get(k, k)}; "
-                "no order")
+        ls = ":" if k == "lup" else "-"
+        lw = 3.5 if k == "default" else 1.6
+        n, c = list(v["n_cells"]), list(v["C_D"])
+        lab = f"{labels.get(k, k)}; p(0-2) = {p:.2f}" if p else f"{labels.get(k, k)}"
+        if k in l123:
+            n.append(l123[k]["n_cells"][-1])
+            c.append(l123[k]["C_D"][-1])
+            p3 = l123[k]["triplet_C_D"].get("p")
+            if p3:
+                lab += f", p(1-3) = {p3:.2f}"
+        ax.plot(n, c, ls, color=colors.get(k, INK), marker="o", ms=5, lw=lw, label=lab,
+                zorder=3 if k == "lup" else 2)
     ax.set_xscale("log")
+    ticks = sorted({x for v in fam.values() for x in v["n_cells"]}
+                   | {v["n_cells"][-1] for v in l123.values()})
+    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.minorticks_off()
     ax.set_xlabel("cells (log scale)")
     ax.set_ylabel("C_D")
     ax.set_title("(a, b) C_D families, levels 0-2")
@@ -141,6 +154,10 @@ def fig_diagnosis() -> str | None:
         y = np.arange(len(vals))
         ax.barh(y, vals, color=[BLUE] * (len(vals) - 1) + [INK2], zorder=2)
         ax.set_yticks(y, labs, fontsize=8)
+        for yi, val in zip(y, vals, strict=True):
+            if abs(val) < 1e-6:
+                ax.text(0.0002, yi, f"|ΔC_D| = {abs(val):.0e}", va="center", fontsize=7.5,
+                        color=INK2)
         ax.axvline(0, color=INK2, lw=0.8)
         ax.grid(axis="x", color=GRID, zorder=0)
         ax.set_xlabel("ΔC_D vs default at the same level")
