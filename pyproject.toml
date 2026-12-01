@@ -86,9 +86,10 @@ exclude = ["runs/", "site/", "docs/assets/", "docs/demos/", "scripts/"]
 testpaths = ["tests"]
 # openfoam tests are NOT deselected by default: they must show up as SKIPPED when no
 # solver backend is available. Deselect explicitly with `-m "not openfoam"` (CI does).
-# --dist loadgroup keeps tests marked xdist_group(name) in one pytest-xdist worker (tests that
-# share a module fixture over fixed case directories); it has no effect without -n.
-addopts = "-ra --strict-markers --import-mode=importlib --dist loadgroup"
+# --dist loadfile keeps each test file in one pytest-xdist worker, so a module-scoped fixture
+# over fixed case directories is built once (H-003). No effect without -n. (loadgroup with
+# xdist_group marks was ignored with pytest 9.2.0 and pytest-xdist 3.8.0.)
+addopts = "-ra --strict-markers --import-mode=importlib --dist loadfile"
 markers = [
     "openfoam: needs a working OpenFOAM runner backend (skipped when none is available)",
     "slow: long-running test (minutes)",
