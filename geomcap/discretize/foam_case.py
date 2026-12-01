@@ -57,11 +57,12 @@ def write_text_lf(path: Path, text: str) -> Path:
 
 
 def force_function_objects(w: float, cofr, patches=("body",), *, mag_u: float = U_MEAN,
-                           l_ref: float = D_REF) -> dict:
+                           l_ref: float = D_REF, flavour: str = "openfoam.com") -> dict:
     """``forceCoeffs`` (route A: spec values magUInf 0.2, lRef 0.1, Aref 0.1 w) plus raw
     ``forces`` (for the coefficient-definition check)."""
     common = {
-        "libs": ["forces"],
+        # openfoam.org reads libs as a list of file names (quoted strings)
+        "libs": ['"libforces.so"'] if flavour == "openfoam.org" else ["forces"],
         "patches": list(patches),
         "rho": "rhoInf",
         "rhoInf": 1.0,
@@ -108,7 +109,8 @@ def write_system(case_dir: Path, *, w: float, cofr, max_iter: int,
         "timeFormat": "general",
         "timePrecision": 8,
         "runTimeModifiable": False,
-        "functions": force_function_objects(w, cofr, patches, mag_u=mag_u, l_ref=l_ref),
+        "functions": force_function_objects(w, cofr, patches, mag_u=mag_u, l_ref=l_ref,
+                                            flavour=flavour),
     }
     if flavour == "openfoam.org":  # untested: no openfoam.org install available
         control = {"application": "foamRun", "solver": "incompressibleFluid", **control}
