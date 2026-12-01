@@ -1,0 +1,68 @@
+# Table of contents for the geomcap theory book (Jupyter Book 1.x, sphinx-external-toc).
+# Entries are file stems; a chapter may be .md or .ipynb. Do not reorder without updating
+# book/CONTRIBUTING-book.md.
+format: jb-book
+root: intro
+defaults:
+  numbered: true
+parts:
+  - caption: "I. Geometry representation"
+    chapters:
+      - file: p1_geometry/01_parameters
+      - file: p1_geometry/02_brep
+      - file: p1_geometry/03_naca4
+      - file: p1_geometry/04_polylines
+      - file: p1_geometry/exercises
+  - caption: "II. Signed distance functions"
+    chapters:
+      - file: p2_sdf/01_eikonal
+      - file: p2_sdf/02_polygon_sdf
+      - file: p2_sdf/03_booleans
+      - file: p2_sdf/04_medial_axis
+      - file: p2_sdf/exercises
+  - caption: "III. Indicator functions and integration"
+    chapters:
+      - file: p3_indicator/01_tanh_mask
+      - file: p3_indicator/02_area_convergence
+      - file: p3_indicator/03_mask_derivatives
+      - file: p3_indicator/exercises
+  - caption: "IV. Shape sensitivity"
+    chapters:
+      - file: p4_shape/01_boundary_velocity
+      - file: p4_shape/02_hadamard
+      - file: p4_shape/03_explicit_implicit
+      - file: p4_shape/04_worked_examples
+      - file: p4_shape/exercises
+  - caption: "V. Meshing"
+    chapters:
+      - file: p5_mesh/01_patch_tagging
+      - file: p5_mesh/02_tet_quality
+      - file: p5_mesh/03_volume_convergence
+      - file: p5_mesh/04_fallback
+      - file: p5_mesh/exercises
+  - caption: "VI. Incompressible flow and the DFG benchmark"
+    chapters:
+      - file: p6_flow/01_navier_stokes
+      - file: p6_flow/02_dfg_benchmark
+      - file: p6_flow/03_simple
+      - file: p6_flow/04_forces
+      - file: p6_flow/05_mesh_convergence
+      - file: p6_flow/exercises
+  - caption: "VII. Uncertainty quantification"
+    chapters:
+      - file: p7_uq/01_priors
+      - file: p7_uq/02_monte_carlo_qmc
+      - file: p7_uq/03_bootstrap
+      - file: p7_uq/04_moment_approximation
+      - file: p7_uq/05_variance_contributions
+      - file: p7_uq/exercises
+  - caption: "VIII. Data exchange and visualisation"
+    chapters:
+      - file: p8_exchange/01_gltf_precision
+      - file: p8_exchange/02_bridge_contract
+      - file: p8_exchange/exercises
+  - caption: "Appendix"
+    numbered: false
+    chapters:
+      - file: appendix/notation
+      - file: appendix/bibliography
