@@ -32,7 +32,7 @@ dependencies = [
     "manifold3d==3.5.2",
     "pytetwild==0.4.2",
     "foamlib==1.10.5",
-    "classy-blocks==1.12.1",
+    "classy-blocks==1.12.2",
     "jax==0.12.1",
     "jaxlib==0.12.1",
     "numpy==2.5.5",
