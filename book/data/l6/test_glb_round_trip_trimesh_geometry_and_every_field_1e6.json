@@ -1,0 +1,130 @@
+{
+  "gate": "GLB written, reloaded with trimesh, geometry and every field identical to 1e-6",
+  "tolerance_abs": 1e-06,
+  "trimesh_version": "5.2.2",
+  "trimesh_load": "trimesh.load(path, force='scene', process=False)",
+  "field_reconstruction": "float64(_NAME) + float64(_NAME_LO)",
+  "cases": {
+    "triangles_with_seam": {
+      "n_points": 100,
+      "n_triangles": 192,
+      "trimesh_n_vertices": 100,
+      "trimesh_n_faces": 192,
+      "geometry_max_abs_err": 7.375838995127282e-09,
+      "faces_identical": true,
+      "read_glb_geometry_max_abs_err": 7.375838995127282e-09,
+      "read_glb_faces_identical": true,
+      "field_max_abs_err_trimesh": {
+        "p": 1.1641532182693481e-10,
+        "wallShearStress_x": 7.589415207398531e-19,
+        "T": 4.547473508864641e-13
+      },
+      "field_max_abs_err_float32_only_trimesh": {
+        "p": 0.00379909056937322,
+        "wallShearStress_x": 5.1124743544531115e-11,
+        "T": 1.5095124979325192e-05
+      },
+      "field_max_abs_err_read_glb": {
+        "p": 1.1641532182693481e-10,
+        "wallShearStress_x": 7.589415207398531e-19,
+        "T": 4.547473508864641e-13
+      },
+      "color_max_abs_err_uint8": 0,
+      "color_range": [
+        101339.58995090943,
+        101373.03494331476
+      ],
+      "attributes": [
+        "COLOR_0",
+        "POSITION",
+        "_P",
+        "_P_LO",
+        "_T",
+        "_T_LO",
+        "_WALLSHEARSTRESS_X",
+        "_WALLSHEARSTRESS_X_LO"
+      ]
+    },
+    "quads_point_data": {
+      "n_points": 64,
+      "n_triangles": 64,
+      "trimesh_n_vertices": 64,
+      "trimesh_n_faces": 64,
+      "geometry_max_abs_err": 7.447438110652627e-09,
+      "faces_identical": true,
+      "read_glb_geometry_max_abs_err": 7.447438110652627e-09,
+      "read_glb_faces_identical": true,
+      "field_max_abs_err_trimesh": {
+        "p": 1.1641532182693481e-10,
+        "wallShearStress_x": 6.505213034913027e-19,
+        "T": 4.547473508864641e-13
+      },
+      "field_max_abs_err_float32_only_trimesh": {
+        "p": 0.0037261161487549543,
+        "wallShearStress_x": 2.724689733817759e-11,
+        "T": 1.5095124979325192e-05
+      },
+      "field_max_abs_err_read_glb": {
+        "p": 1.1641532182693481e-10,
+        "wallShearStress_x": 6.505213034913027e-19,
+        "T": 4.547473508864641e-13
+      },
+      "color_max_abs_err_uint8": 0,
+      "color_range": [
+        101339.67316929296,
+        101366.68986319932
+      ],
+      "attributes": [
+        "COLOR_0",
+        "POSITION",
+        "_P",
+        "_P_LO",
+        "_T",
+        "_T_LO",
+        "_WALLSHEARSTRESS_X",
+        "_WALLSHEARSTRESS_X_LO"
+      ]
+    },
+    "volume_boundary": {
+      "n_points": 5,
+      "n_triangles": 6,
+      "trimesh_n_vertices": 5,
+      "trimesh_n_faces": 6,
+      "geometry_max_abs_err": 0.0,
+      "faces_identical": true,
+      "read_glb_geometry_max_abs_err": 0.0,
+      "read_glb_faces_identical": true,
+      "field_max_abs_err_trimesh": {
+        "p": 5.820766091346741e-11,
+        "wallShearStress_x": 4.336808689942018e-19,
+        "T": 3.979039320256561e-13
+      },
+      "field_max_abs_err_float32_only_trimesh": {
+        "p": 0.002816557011101395,
+        "wallShearStress_x": 2.186791904241342e-11,
+        "T": 1.3185484363020805e-05
+      },
+      "field_max_abs_err_read_glb": {
+        "p": 5.820766091346741e-11,
+        "wallShearStress_x": 4.336808689942018e-19,
+        "T": 3.979039320256561e-13
+      },
+      "color_max_abs_err_uint8": 0,
+      "color_range": [
+        101282.68897979124,
+        101336.64344155701
+      ],
+      "attributes": [
+        "COLOR_0",
+        "POSITION",
+        "_P",
+        "_P_LO",
+        "_T",
+        "_T_LO",
+        "_WALLSHEARSTRESS_X",
+        "_WALLSHEARSTRESS_X_LO"
+      ]
+    }
+  },
+  "pass": true
+}
