@@ -28,7 +28,7 @@ from pathlib import Path
 
 from common import RESULTS, STUDY, load_valid, rel, solve, triplet, write_json
 
-BASE_ITER = {0: 4000, 1: 8000, 2: 16000}
+BASE_ITER = {0: 4000, 1: 8000, 2: 16000, 3: 32000}
 B = {"n_c": 20, "n_r": 18, "n_d": 40}   # level-0 counts (foam_blocks.BASE)
 
 
@@ -45,6 +45,9 @@ def _variants() -> dict:
     v["gd1_L1"] = dict(level=1, block_spec={"g_d": 1.0})
     v["tight_L1"] = dict(level=1, residual_control=1e-11)
     v["tight_L2"] = dict(level=2, residual_control=1e-11)
+    # follow-up (b): the central family extrapolates above the reference while the default
+    # extrapolates below it; level 3 tests whether the two approach a common limit.
+    v["lin_L3"] = dict(level=3, div_scheme=("Gauss", "linear"))
     return v
 
 
@@ -84,8 +87,8 @@ def block_counts() -> dict:
             "all_grading_same": all(c["grading_same"] for c in checks)}
 
 
-def _family(prefix: str) -> dict | None:
-    rows = [load_valid(RESULTS / f"{prefix}_L{k}.json") for k in (0, 1, 2)]
+def _family(prefix: str, levels=(0, 1, 2)) -> dict | None:
+    rows = [load_valid(RESULTS / f"{prefix}_L{k}.json") for k in levels]
     if any(r is None for r in rows):
         return None
     t = triplet(*(r["C_D"] for r in rows))
@@ -93,7 +96,8 @@ def _family(prefix: str) -> dict | None:
             "n_cells": [r["n_cells"] for r in rows],
             "iterations": [r["iterations"] for r in rows],
             "converged": [r["converged"] for r in rows],
-            "triplet_C_D": t, "sources": [rel(RESULTS / f"{prefix}_L{k}.json") for k in (0, 1, 2)]}
+            "levels": list(levels), "triplet_C_D": t,
+            "sources": [rel(RESULTS / f"{prefix}_L{k}.json") for k in levels]}
 
 
 def summary() -> dict:
@@ -101,6 +105,8 @@ def summary() -> dict:
     out["families"]["default"] = _family("refine")
     for p in ("uni", "lin", "lup", "lsq"):
         out["families"][p] = _family(p)
+    out["families_L123"] = {"default": _family("refine", (1, 2, 3)),
+                            "lin": _family("lin", (1, 2, 3))}
     for name in ("dir_r_L1", "dir_c_L1", "dir_d_L1", "gd1_L1", "tight_L1", "tight_L2"):
         d = load_valid(RESULTS / f"{name}.json")
         if d is not None:
@@ -116,6 +122,6 @@ def summary() -> dict:
 
 if __name__ == "__main__":
     if sys.argv[1] == "solve":
-        for n in sys.argv[2:] or list(VARIANTS):
+        for n in sys.argv[2:] or [v for v in VARIANTS if not v.endswith("L3")]:
             run(n)
     summary()
