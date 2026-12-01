@@ -29,7 +29,7 @@ dependencies = [
     "build123d==0.13.0",
     "cadquery-ocp==8.0.1.1.0",
     "gmsh==4.15.2",
-    "manifold3d==3.5.2",
+    "manifold3d==3.5.5",
     "pytetwild==0.4.2",
     "foamlib==1.10.5",
     "classy-blocks==1.12.1",
