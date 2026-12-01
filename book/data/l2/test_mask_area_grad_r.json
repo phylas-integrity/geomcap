@@ -1,0 +1,11 @@
+{
+  "test": "tests/l2_diff/test_gate_mask.py::test_mask_area_grad_r",
+  "h": 0.00125,
+  "eps": 0.001875,
+  "r": 0.05,
+  "grad": 0.3141592369118681,
+  "target_2_pi_r": 0.3141592653589793,
+  "rel_err": 9.054996735391383e-08,
+  "tolerance_rel": 0.01,
+  "passed": true
+}

@@ -1,0 +1,56 @@
+{
+  "test": "tests/l2_diff/test_gate_mask.py::test_mask_area_converges",
+  "exact": 0.007853981633974483,
+  "rows": [
+    {
+      "h": 0.005,
+      "r_over_h": 10,
+      "eps": 0.0075,
+      "area": 0.007999322255862796,
+      "abs_err": 0.00014534062188831243,
+      "rel_err": 0.01850534272446003,
+      "predicted_smoothing_err": 0.00014534192193890538
+    },
+    {
+      "h": 0.0025,
+      "r_over_h": 20,
+      "eps": 0.00375,
+      "area": 0.007890317129210326,
+      "abs_err": 3.6335495235842105e-05,
+      "rel_err": 0.004626378941181028,
+      "predicted_smoothing_err": 3.6335480484726344e-05
+    },
+    {
+      "h": 0.00125,
+      "r_over_h": 40,
+      "eps": 0.001875,
+      "area": 0.007863065509489913,
+      "abs_err": 9.08387551542926e-06,
+      "rel_err": 0.001156594952569604,
+      "predicted_smoothing_err": 9.083870121181586e-06
+    },
+    {
+      "h": 0.000625,
+      "r_over_h": 80,
+      "eps": 0.0009375,
+      "area": 0.00785625260344344,
+      "abs_err": 2.2709694689568988e-06,
+      "rel_err": 0.0002891488132762136,
+      "predicted_smoothing_err": 2.2709675302953965e-06
+    },
+    {
+      "h": 0.0003125,
+      "r_over_h": 160,
+      "eps": 0.00046875,
+      "area": 0.00785454937654342,
+      "abs_err": 5.677425689368243e-07,
+      "rel_err": 7.228722899998939e-05,
+      "predicted_smoothing_err": 5.677418825738491e-07
+    }
+  ],
+  "observed_order": 1.9999970056579668,
+  "monotone_decrease": true,
+  "passed": true,
+  "criterion": "|error| strictly decreasing and observed order > 1",
+  "eps_rule": "eps = 1.5 h"
+}
