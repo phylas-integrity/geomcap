@@ -64,8 +64,9 @@ Failures that occurred during the build and were resolved, not hidden:
 | 1 | 8960 | 5.588796 | 0.009622 | 414 | 8.12 |
 | 2 | 35840 | 5.584499 | 0.010277 | 846 | 103.58 |
 | Richardson (ratio 2, order 0.585) | — | 5.575901 | — | — | — |
-| Reference (Schäfer & Turek) | — | 5.5795 | 0.0106 | — | — |
+| Reference (FeatFlow, rounded; see below) | — | 5.5795 | 0.0106 | — | — |
 
+- Reference values: the FeatFlow DFG 2D-1 reference values (C_D = 5.57953523384, C_L = 0.010618948146, computed with high-order spectral methods by Nabh, Heidelberg preprint 42/98, 1998) rounded to four decimals (https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html, read 2026-12-01). The benchmark itself is defined in Schäfer et al. (1996). Earlier text attributed the four-digit values to Schäfer et al.; that attribution was not verified and is corrected here (§6b).
 - The finest level is 0.0050 above the reference C_D (0.090%), and its C_L is 0.00032 below.
 - The Richardson value is 0.0036 below the reference (0.064%).
 - forceCoeffs agrees with C_D = 2F/(ρ·0.2²·0.1) computed from the raw forces to a relative 5.0e-11 (`runs/logs/l4/test_force_coeffs_definition_matches_raw_forces.json`).
@@ -100,7 +101,7 @@ The histogram with both estimates marked is `runs/uq/cd_histogram.png`.
 3. **Extra keyword-only `domain` argument** on `surface_mesh`, `volume_mesh`, `to_step` and `to_stl`. `Naca4.fluid_brep()` returns `None`: the spec defines no NACA fluid domain, and Route B meshes the fluid with snappyHexMesh from the STL (D-012).
 4. **Mesh file format.** `.msh` files are binary Gmsh 2.2, because meshio 5.3.5 cannot round-trip the alternatives for these meshes (D-015).
 5. **"Tessellation at size h" in L2.5** is not defined by the spec. It was taken as OCP BRepMesh with linear deflection h/20. With deflection = h the result would also pass (max 4.3e-4 m, logged for information) (`docs/decisions/L2.md` L2-004).
-6. **GLB field precision.** glTF has no float64 type, so each field is stored as float32 plus a float32 residual attribute (`_NAME_LO`). With float32 alone the 1e-6 gate fails on pressure near 1e5 (miss of 3.8e-3, measured). Positions are float32, as glTF requires, so the 1e-6 geometry guarantee holds only within about 8 m of the origin (`docs/decisions/L6.md`).
+6. **GLB field precision.** glTF has no float64 type, so each field is stored as float32 plus a float32 residual attribute (`_NAME_LO`). With float32 alone the 1e-6 gate fails on pressure near 1e5 (miss of 3.8e-3, measured). Positions are float32, as glTF requires, so the 1e-6 geometry guarantee holds only within about 8 m of the origin (corrected after release: 32 m per coordinate, §6b) (`docs/decisions/L6.md`).
 7. **Viewer.** three.js r170 is vendored under `examples/vendor/` (MIT). The viewer must be served over HTTP (`uv run python -m http.server 8000 -d examples`) because browsers block ES modules on `file://`. It has been checked statically only, never opened in a browser. `LICENSES.md` covers Python packages only and does not list this vendored JavaScript.
 8. **pytetwild stray file.** The compiled fTetWild wrapper writes `__tracked_surface.stl` into the current working directory (shown by experiment). `volume.py` now runs the call inside a temporary directory. That changes the process-wide cwd for the duration of the call, which is safe under geomcap's process-only parallelism (`docs/decisions/integration.md` INT-005).
 9. **UQ driver** runs each realisation in its own process instead of a shared pool, after one pool worker died and failed 60 jobs at once (L5-010).
@@ -463,6 +464,23 @@ sliver tets, and deviation 12 (Route B not solved).
   Applications", J. Fluids Eng. 130(7), 078001, 2008, doi:10.1115/1.2960953) is not cited:
   its Crossref record lists no authors, and the publisher's page could not be read to check
   them.
+- **Source of the reference values.** C_D = 5.5795 and C_L = 0.0106 were attributed to
+  Schäfer et al. (1996), which defines the benchmark; that attribution of the four-digit
+  values was not verified. They are the FeatFlow DFG 2D-1 reference values
+  (C_D = 5.57953523384, C_L = 0.010618948146, computed with high-order spectral methods by
+  Nabh, University of Heidelberg preprint 42/98, 1998) rounded to four decimals, as printed on
+  the FeatFlow benchmark page (TU Dortmund mirror, read 2026-12-01:
+  https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html).
+  The attribution is corrected in README, §3, the docs, NOTICE, the code comment on
+  `CD_REF`/`CL_REF` and the figures; the verbatim §6 keeps its wording. The values and the
+  gate (1 % of 5.5795, 0.002 on C_L) are unchanged.
+- **float32 positions: 32 m, not 8 m.** Deviation 6 and L6-001 say the 1e-6 geometry gate
+  holds within about 8 m of the origin. Per coordinate the float32 rounding error is at most
+  2^-20 m, about 9.5e-7 m, for |x| < 32 m and 2^-19 m beyond, so the gate holds within 32 m
+  (theory book ch. VIII.1); 8 m was conservative. A dated correction is appended to L6-001.
+- **`bounded` keyword.** L4 listed it as an untested cause of the low order; the CFD study
+  ruled it out (C_D changes by at most 1e-12; CFD-004). A dated update is appended to the L4
+  hypotheses.
 - **pytetwild fallback boundary is not watertight.** The L3 gate-5 log
   (`runs/logs/l3/test_gate5_tetwild_fallback_punched_step__geometry.json`) records
   `output_boundary_watertight: false` and `output_boundary_manifold: false` for the fallback

@@ -43,12 +43,17 @@ Vendored third-party code
 Benchmark reference
 -------------------
 The CylinderChannel shape and its validation reproduce the DFG 2D-1 benchmark (laminar flow
-around a cylinder, Re = 20), with reference values C_D = 5.5795 and C_L = 0.0106, from:
+around a cylinder, Re = 20), defined in:
 
 - Schäfer, M., Turek, S., Durst, F., Krause, E. and Rannacher, R., Benchmark computations of
   laminar flow around a cylinder, in Flow Simulation with High-Performance Computers II,
   Notes on Numerical Fluid Mechanics (NNFM), Vieweg+Teubner 1996, 547-566,
   doi:10.1007/978-3-322-89849-4_39.
+
+The reference values C_D = 5.5795 and C_L = 0.0106 are the FeatFlow DFG 2D-1 values
+(C_D = 5.57953523384, C_L = 0.010618948146, computed with high-order spectral methods by
+Nabh, University of Heidelberg preprint 42/98, 1998) rounded to four decimals:
+https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow/dfg_benchmark1_re20.html
 
 The NACA 4-digit section (Naca4) uses the standard NACA 4-digit thickness and camber
 formulas, with the closed-trailing-edge coefficient -0.1036.
