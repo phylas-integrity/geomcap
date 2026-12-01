@@ -88,6 +88,7 @@ def force_function_objects(w: float, cofr, patches=("body",), *, mag_u: float = 
 def write_system(case_dir: Path, *, w: float, cofr, max_iter: int,
                  residual_control: float = DEFAULT_RESIDUAL_CONTROL,
                  div_scheme: tuple = ("bounded", "Gauss", "linearUpwind", "grad(U)"),
+                 grad_scheme: tuple = ("Gauss", "linear"),
                  flavour: str = "openfoam.com", patches=("body",), mag_u: float = U_MEAN,
                  l_ref: float = D_REF, u_relax: float = DEFAULT_U_RELAX,
                  n_non_orth: int = DEFAULT_N_NON_ORTH) -> None:
@@ -116,7 +117,8 @@ def write_system(case_dir: Path, *, w: float, cofr, max_iter: int,
     _write(case_dir / "system" / "controlDict", control, obj="controlDict", location="system")
     _write(case_dir / "system" / "fvSchemes", {
         "ddtSchemes": {"default": "steadyState"},
-        "gradSchemes": {"default": ("Gauss", "linear")},
+        "gradSchemes": {"default": (grad_scheme[0] if len(grad_scheme) == 1
+                                    else tuple(grad_scheme))},
         "divSchemes": {
             "default": "none",
             "div(phi,U)": tuple(div_scheme),
