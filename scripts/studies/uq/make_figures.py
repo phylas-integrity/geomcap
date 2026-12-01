@@ -41,7 +41,7 @@ def _load(p: Path) -> dict:
 
 
 def _foot(fig, text: str) -> None:
-    fig.text(0.01, 0.005, f"data: {text}", fontsize=7, color=INK2, ha="left", va="bottom")
+    fig.text(0.01, -0.01, f"data: {text}", fontsize=7, color=INK2, ha="left", va="top")
 
 
 def _save(fig, name: str) -> str:
@@ -49,7 +49,7 @@ def _save(fig, name: str) -> str:
     p = OUT / f"study_uq_{name}.png"
     fig.savefig(p, dpi=160, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
-    return p.relative_to(ROOT).as_posix()
+    return p.name
 
 
 def fig_convergence(s: dict) -> str:
@@ -112,7 +112,7 @@ def fig_histogram(s: dict, cd: np.ndarray) -> str:
     ax.set_ylim(0, top * 1.95)
     ax.set_xlabel("C_D (Route A, level 1)")
     ax.set_ylabel("count")
-    ax.set_title("C_D under shape uncertainty, N = 256")
+    ax.set_title(f"C_D under shape uncertainty, N = {cd.size}")
     ax.grid(axis="y", color=GRID, zorder=0)
     ax.legend(loc="upper left", fontsize=8)
     _foot(fig, "docs/assets/data/study_uq_level1.json (samples), study_uq_summary.json")
@@ -144,7 +144,7 @@ def fig_variance(s: dict) -> str:
     ax.grid(axis="x", color=GRID, zorder=0)
     ax.set_xlabel("variance contribution to C_D (log scale)")
     ax.set_title(f"Variance contributions; first-order var {fo['var']:.4g}, MC var "
-                 f"{s['mc']['std'] ** 2:.4g} (N = 256)")
+                 f"{s['mc']['std'] ** 2:.4g} (N = {s['n_samples']})")
     ax.legend(fontsize=7.5, loc="lower right")
     _foot(fig, "docs/assets/data/study_uq_summary.json (first_order, second_order), from "
                "study_uq_fd.json")
@@ -166,7 +166,7 @@ def fig_scatter(s: dict, l1: dict) -> str:
             label=f"first-order slope ∂C_D/∂r = {fo['grad']['r']:.4g} /m through J(θ̄)")
     ax.set_xlabel("r [mm]")
     ax.set_ylabel("C_D (Route A, level 1)")
-    ax.set_title(f"C_D against r, coloured by cx (N = 256); corr(C_D, r) = "
+    ax.set_title(f"C_D against r, coloured by cx (N = {cd.size}); corr(C_D, r) = "
                  f"{s['corr_cd_theta']['r']:.4f}, corr(C_D, cx) = "
                  f"{s['corr_cd_theta']['cx']:.3f}", fontsize=9)
     ax.grid(color=GRID, zorder=0)

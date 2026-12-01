@@ -1,0 +1,200 @@
+{
+ "quantity": "C_D (Route A, level 1, CylinderChannel)",
+ "n_samples": 256,
+ "sobol_seed": 1729,
+ "bootstrap": {
+  "method": "percentile",
+  "n_boot": 2000,
+  "ci": 0.95,
+  "seed": 0,
+  "ddof": 1
+ },
+ "sobol_prefix64_identical_to_v010_design": true,
+ "mc": {
+  "n": 256,
+  "mean": 5.589266484053485,
+  "mean_ci95": [
+   5.580851769418239,
+   5.597588408246872
+  ],
+  "mean_ci95_width": 0.016736638828632522,
+  "std": 0.06537832307997597,
+  "std_ci95": [
+   0.059418272258777355,
+   0.0712390507006103
+  ],
+  "std_ci95_width": 0.01182077844183295,
+  "fo_std_inside_std_ci95": true,
+  "fo_mean_inside_mean_ci95": true,
+  "so_mean_inside_mean_ci95": true
+ },
+ "convergence": [
+  {
+   "n": 16,
+   "mean": 5.591258103095562,
+   "mean_ci95": [
+    5.5615264714753545,
+    5.622211766454178
+   ],
+   "mean_ci95_width": 0.06068529497882391,
+   "std": 0.06631252271102048,
+   "std_ci95": [
+    0.0420699194531784,
+    0.08427116572987468
+   ],
+   "std_ci95_width": 0.04220124627669628,
+   "fo_std_inside_std_ci95": true,
+   "fo_mean_inside_mean_ci95": true,
+   "so_mean_inside_mean_ci95": true
+  },
+  {
+   "n": 32,
+   "mean": 5.588914929579094,
+   "mean_ci95": [
+    5.567471545748329,
+    5.611189233960365
+   ],
+   "mean_ci95_width": 0.0437176882120367,
+   "std": 0.06521909018078836,
+   "std_ci95": [
+    0.048238304996904804,
+    0.07866912009713259
+   ],
+   "std_ci95_width": 0.030430815100227784,
+   "fo_std_inside_std_ci95": true,
+   "fo_mean_inside_mean_ci95": true,
+   "so_mean_inside_mean_ci95": true
+  },
+  {
+   "n": 64,
+   "mean": 5.589316545636718,
+   "mean_ci95": [
+    5.574053836994162,
+    5.6058739144819025
+   ],
+   "mean_ci95_width": 0.031820077487740406,
+   "std": 0.06436083160002966,
+   "std_ci95": [
+    0.05312532627843809,
+    0.07330090306379487
+   ],
+   "std_ci95_width": 0.02017557678535678,
+   "fo_std_inside_std_ci95": true,
+   "fo_mean_inside_mean_ci95": true,
+   "so_mean_inside_mean_ci95": true
+  },
+  {
+   "n": 128,
+   "mean": 5.5888993266512275,
+   "mean_ci95": [
+    5.577578937703336,
+    5.600575143083557
+   ],
+   "mean_ci95_width": 0.022996205380220403,
+   "std": 0.0653537321086756,
+   "std_ci95": [
+    0.0568890800592004,
+    0.07308360796877508
+   ],
+   "std_ci95_width": 0.01619452790957468,
+   "fo_std_inside_std_ci95": true,
+   "fo_mean_inside_mean_ci95": true,
+   "so_mean_inside_mean_ci95": true
+  },
+  {
+   "n": 256,
+   "mean": 5.589266484053485,
+   "mean_ci95": [
+    5.580851769418239,
+    5.597588408246872
+   ],
+   "mean_ci95_width": 0.016736638828632522,
+   "std": 0.06537832307997597,
+   "std_ci95": [
+    0.059418272258777355,
+    0.0712390507006103
+   ],
+   "std_ci95_width": 0.01182077844183295,
+   "fo_std_inside_std_ci95": true,
+   "fo_mean_inside_mean_ci95": true,
+   "so_mean_inside_mean_ci95": true
+  }
+ ],
+ "first_order": {
+  "mean": 5.588796356613,
+  "std": 0.06479470185974372,
+  "var": 0.004198353389093076,
+  "grad": {
+   "cx": -5.912555936499864,
+   "cy": 0.06662561049974869,
+   "r": 129.11840562900068
+  },
+  "var_contributions": {
+   "cx": 3.4920887494913874e-05,
+   "cy": 4.4342191244348455e-09,
+   "r": 0.0041634280673790375
+  },
+  "var_fractions": {
+   "cx": 0.008317758001419089,
+   "cy": 1.0561805340051951e-06,
+   "r": 0.991681185818047
+  },
+  "second_diff": {
+   "cx": 132.4179110007151,
+   "cy": -13.040330999913863,
+   "r": 2636.329596001019
+  },
+  "mean_second_order_diagnostic": 5.589185169850204,
+  "fd_steps": {
+   "cx": 0.001,
+   "cy": 0.001,
+   "r": 0.0005
+  }
+ },
+ "second_order": {
+  "method": "moments.second_order: diagonal Hessian from the same 7 central-difference solves; mean = J0 + 0.5 sum H_ii var_i; var = sum g_i^2 var_i + 0.25 sum H_ii^2 (m4_i - var_i^2); mixed H_ij not estimated",
+  "mean": 5.589185169850204,
+  "mean_shift": 0.0003888132372034479,
+  "mean_shift_contributions": {
+   "cx": 6.613806493427487e-05,
+   "cy": -6.513184295983064e-06,
+   "r": 0.0003291883565651561
+  },
+  "std_truncnorm_m4": 0.06479643029351888,
+  "std_gaussian_m4": 0.06479644243607574,
+  "var_quadratic_truncnorm_m4": {
+   "cx": 8.687455515726588e-09,
+   "cy": 8.425125126637329e-11,
+   "r": 2.152179830093937e-07
+  },
+  "central_moment4": {
+   "cx": 2.979656517077021e-12,
+   "cy": 2.979656517077021e-12,
+   "r": 1.8622853231731266e-13
+  }
+ },
+ "mean_shift": {
+  "mc_mean_minus_J0": 0.00047012744048480215,
+  "mc_mean_minus_J0_ci95": [
+   -0.007944587194760544,
+   0.008792051633871978
+  ],
+  "second_order_shift": 0.0003888132372034479,
+  "second_order_shift_inside_ci95": true
+ },
+ "std_comparison": {
+  "fo_minus_mc": -0.0005836212202322555,
+  "rel_fo_vs_mc": -0.008926830679311298,
+  "so_minus_mc": -0.0005818927864570944
+ },
+ "corr_cd_theta": {
+  "cx": -0.07323055060958127,
+  "cy": -0.005374218642838137,
+  "r": 0.995837220522662
+ },
+ "sources": [
+  "docs/assets/data/study_uq_level1.json",
+  "docs/assets/data/study_uq_fd.json"
+ ],
+ "script": "scripts/studies/uq/analyse.py"
+}

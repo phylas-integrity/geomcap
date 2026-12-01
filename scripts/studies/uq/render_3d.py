@@ -18,14 +18,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts" / "visuals3d"))
 
-import numpy as np  # noqa: E402
-
 import common as c  # noqa: E402
+import numpy as np  # noqa: E402
 
 SRC = ROOT / "docs" / "assets" / "data" / "study_uq_level1.json"
 K = 12.0                      # deviation exaggeration about the nominal theta
 NOMINAL = np.array([0.2, 0.2, 0.05])
-DZ = 0.0016                   # m between consecutive rings in the C_D-ordered stack
+STACK_H = 0.15                # m, total height of the C_D-ordered stack
 CMAP = "plasma"
 
 
@@ -47,14 +46,15 @@ def scene(th, cd, size):
     order = np.argsort(cd)
     ex = NOMINAL + K * (th - NOMINAL)
     lo, hi = float(cd.min()), float(cd.max())
+    dz = STACK_H / len(cd)
     p = c.plotter(size=size)
     for k, i in enumerate(order):
-        m = ring(*ex[i], k * DZ).tube(radius=0.0009, n_sides=8)
+        m = ring(*ex[i], k * dz).tube(radius=0.0006, n_sides=8)
         p.add_mesh(m, scalars=np.full(m.n_points, cd[i]), cmap=CMAP, clim=(lo, hi),
                    show_scalar_bar=False, **c.MAT)
-    for z in (-6 * DZ, (len(cd) + 5) * DZ):  # nominal outline at both ends
+    for z in (-0.06 * STACK_H, 1.05 * STACK_H):  # nominal outline at both ends
         p.add_mesh(ring(*NOMINAL, z).tube(radius=0.0013, n_sides=8), color="#111111")
-    return p, (lo, hi), len(cd) * DZ
+    return p, (lo, hi), STACK_H
 
 
 def main(argv=None) -> int:
@@ -62,9 +62,9 @@ def main(argv=None) -> int:
     ap.add_argument("--no-gif", action="store_true")
     args = ap.parse_args(argv)
     th, cd = load()
-    p, clim, height = scene(th, cd, (c.W_IMG, 760))
+    p, clim, height = scene(th, cd, (c.W_IMG, 860))
     focal = (NOMINAL[0], NOMINAL[1], 0.5 * height)
-    c.set_view(p, (0.9, -1.0, 0.75), up=(0, 0, 1), zoom=1.25, focal=focal)
+    c.set_view(p, (0.9, -1.0, 0.75), up=(0, 0, 1), zoom=1.2, focal=focal)
     img = c.snap(p)
     p.close()
     sd = th.std(axis=0, ddof=1) * 1000
