@@ -1,0 +1,80 @@
+{
+  "gate": "CylinderChannel fluid volume = (2.2*0.41 - pi r^2) w, relative 1e-6, 5 thetas",
+  "w": 0.01,
+  "tolerance": 1e-06,
+  "gprop_eps": 1e-10,
+  "max_rel_err": 1.936857238728488e-16,
+  "cases": [
+    {
+      "theta": [
+        0.2,
+        0.2,
+        0.05
+      ],
+      "volume": 0.008941460183660255,
+      "exact": 0.008941460183660255,
+      "rel_err": 0.0,
+      "one_solid": true,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.15,
+        0.15,
+        0.04
+      ],
+      "volume": 0.008969734517542564,
+      "exact": 0.008969734517542564,
+      "rel_err": 0.0,
+      "one_solid": true,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.25,
+        0.25,
+        0.06
+      ],
+      "volume": 0.008906902664470768,
+      "exact": 0.008906902664470768,
+      "rel_err": 0.0,
+      "one_solid": true,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.15,
+        0.25,
+        0.06
+      ],
+      "volume": 0.008906902664470768,
+      "exact": 0.008906902664470768,
+      "rel_err": 0.0,
+      "one_solid": true,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.25,
+        0.15,
+        0.045
+      ],
+      "volume": 0.00895638274876481,
+      "exact": 0.008956382748764808,
+      "rel_err": 1.936857238728488e-16,
+      "one_solid": true,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

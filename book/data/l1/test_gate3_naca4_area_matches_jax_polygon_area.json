@@ -1,0 +1,181 @@
+{
+  "gate": "Naca4 area = JAX polygon area of the same points, relative 1e-4",
+  "cross_section": "polyline through naca4_points (straight edges), docs/decisions/L1.md",
+  "w": 0.01,
+  "tolerance": 0.0001,
+  "gprop_eps": 1e-10,
+  "max_rel_err": 9.230787457211464e-15,
+  "cases": [
+    {
+      "theta": [
+        0.02,
+        0.4,
+        0.12,
+        0.0
+      ],
+      "n": 200,
+      "area_jax_polygon": 0.08176390688345007,
+      "area_brep_back_face": 0.08176390688345013,
+      "area_brep_volume_over_w": 0.08176390688345007,
+      "rel_err_face": 6.789199947402942e-16,
+      "rel_err_volume": 0.0,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.0,
+        0.4,
+        0.12,
+        0.0
+      ],
+      "n": 200,
+      "area_jax_polygon": 0.08169256070655384,
+      "area_brep_back_face": 0.08169256070655384,
+      "area_brep_volume_over_w": 0.08169256070655387,
+      "rel_err_face": 0.0,
+      "rel_err_volume": 3.397564646716014e-16,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.02,
+        0.4,
+        0.12,
+        0.2
+      ],
+      "n": 200,
+      "area_jax_polygon": 0.08176390688345006,
+      "area_brep_back_face": 0.08176390688345005,
+      "area_brep_volume_over_w": 0.0817639068834501,
+      "rel_err_face": 1.6972999868507357e-16,
+      "rel_err_volume": 5.091899960552207e-16,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.09,
+        0.9,
+        0.3,
+        -0.35
+      ],
+      "n": 200,
+      "area_jax_polygon": 0.206436952715,
+      "area_brep_back_face": 0.20643695271500004,
+      "area_brep_volume_over_w": 0.20643695271500015,
+      "rel_err_face": 1.3445061676504855e-16,
+      "rel_err_volume": 6.722530838252427e-16,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.05,
+        0.1,
+        0.01,
+        0.35
+      ],
+      "n": 200,
+      "area_jax_polygon": 0.0068747291878718045,
+      "area_brep_back_face": 0.006874729187871763,
+      "area_brep_volume_over_w": 0.006874729187871794,
+      "rel_err_face": 6.056000503538631e-15,
+      "rel_err_volume": 1.5140001258846577e-15,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.02,
+        0.4,
+        0.12,
+        0.0
+      ],
+      "n": 60,
+      "area_jax_polygon": 0.08162711566450874,
+      "area_brep_back_face": 0.08162711566450874,
+      "area_brep_volume_over_w": 0.08162711566450874,
+      "rel_err_face": 0.0,
+      "rel_err_volume": 0.0,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.0,
+        0.4,
+        0.12,
+        0.0
+      ],
+      "n": 60,
+      "area_jax_polygon": 0.08155676500118478,
+      "area_brep_back_face": 0.08155676500118478,
+      "area_brep_volume_over_w": 0.0815567650011848,
+      "rel_err_face": 0.0,
+      "rel_err_volume": 3.4032217456425235e-16,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.02,
+        0.4,
+        0.12,
+        0.2
+      ],
+      "n": 60,
+      "area_jax_polygon": 0.08162711566450873,
+      "area_brep_back_face": 0.0816271156645087,
+      "area_brep_volume_over_w": 0.08162711566450873,
+      "rel_err_face": 3.4002886650688026e-16,
+      "rel_err_volume": 0.0,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.09,
+        0.9,
+        0.3,
+        -0.35
+      ],
+      "n": 60,
+      "area_jax_polygon": 0.20603936809955856,
+      "area_brep_back_face": 0.20603936809955856,
+      "area_brep_volume_over_w": 0.20603936809955853,
+      "rel_err_face": 0.0,
+      "rel_err_volume": 1.3471005988630958e-16,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    },
+    {
+      "theta": [
+        0.05,
+        0.1,
+        0.01,
+        0.35
+      ],
+      "n": 60,
+      "area_jax_polygon": 0.006859372200546915,
+      "area_brep_back_face": 0.0068593722005468516,
+      "area_brep_volume_over_w": 0.006859372200546889,
+      "rel_err_face": 9.230787457211464e-15,
+      "rel_err_volume": 3.793474297484163e-15,
+      "valid": true,
+      "closed": true,
+      "pass": true
+    }
+  ],
+  "pass": true
+}
