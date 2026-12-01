@@ -54,12 +54,10 @@ def _solve(geom, case_dir: Path, level: int, runner) -> dict:
 def route_a_levels(openfoam_runner):
     """Nominal theta solved on levels 0, 1, 2 (concurrently, up to 3 at once).
 
-    Every test that uses this fixture carries ``xdist_group("l4_route_a_levels")`` and
-    ``--dist loadgroup`` is the default (pyproject.toml), so under ``pytest -n`` they run in
-    one worker and the fixture solves the fixed ``routeA_L*`` directories once. Split over
-    two workers, each built its own fixture and both solved the same directories at once,
-    each run's ``docker cp`` replacing the other's case mid-solve (docs/decisions/hygiene.md
-    H-003)."""
+    ``--dist loadfile`` is the default (pyproject.toml), so under ``pytest -n`` every test of
+    this module runs in one worker and the fixture solves the fixed ``routeA_L*`` directories
+    once. Split over two workers, each built its own fixture and both solved the same
+    directories at once (docs/decisions/hygiene.md H-003)."""
     g = CylinderChannel()
     with ThreadPoolExecutor(max_workers=min(3, parallel.max_workers())) as ex:
         futs = {lvl: ex.submit(_solve, g, GATE_ROOT / f"routeA_L{lvl}", lvl, openfoam_runner)
@@ -137,7 +135,6 @@ def test_route_b_extruded_geometry(openfoam_runner):
     assert rel < 0.05
 
 
-@pytest.mark.xdist_group("l4_route_a_levels")
 def test_route_a_finest_cd_cl(route_a_levels):
     """Gate 2: finest level C_D within 1% of 5.5795 and |C_L - 0.0106| < 0.002."""
     r = route_a_levels[2]
@@ -154,7 +151,6 @@ def test_route_a_finest_cd_cl(route_a_levels):
     assert cl_abs < 0.002
 
 
-@pytest.mark.xdist_group("l4_route_a_levels")
 def test_route_a_monotone_convergence(route_a_levels):
     """Gate 3: C_D converges monotonically over levels 0, 1, 2 (refinement ratio 2);
     report the Richardson-extrapolated value and the observed order."""
@@ -183,7 +179,6 @@ def test_route_a_monotone_convergence(route_a_levels):
     assert monotone, f
 
 
-@pytest.mark.xdist_group("l4_route_a_levels")
 def test_force_coeffs_definition_matches_raw_forces(route_a_levels):
     """C_D, C_L from forceCoeffs equal 2 F / (rho 0.2^2 0.1) per unit depth computed from the
     raw ``forces`` output of the same run (finest level)."""

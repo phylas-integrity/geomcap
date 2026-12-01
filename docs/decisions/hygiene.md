@@ -43,28 +43,39 @@ would be reformatted, 26 files already formatted" (ruff 0.17.6).
 
 **Owner.** hygiene.
 
-## H-003 Tests sharing the route A fixture run in one xdist worker
+## H-003 pytest-xdist distributes by file (`--dist loadfile`)
 
-**Decision.** The three tests that use the module fixture `route_a_levels`
+**Decision.** `--dist loadfile` is added to pytest's default options, so under `pytest -n`
+all tests of one file run in the same worker. No test, assertion or tolerance changed.
+
+**Reason.** Three tests in `tests/l4_openfoam/test_gate_openfoam.py`
 (`test_route_a_finest_cd_cl`, `test_route_a_monotone_convergence`,
-`test_force_coeffs_definition_matches_raw_forces`) are marked
-`xdist_group("l4_route_a_levels")`, and `--dist loadgroup` is added to pytest's default
-options. No tolerance or assertion changed.
+`test_force_coeffs_definition_matches_raw_forces`) share the module fixture
+`route_a_levels`, which solves the fixed directories `runs/test/l4/gate/routeA_L{0,1,2}`.
+With the default `load` distribution they can land on different workers; each worker then
+builds its own fixture and both solve the same directories at once. The Docker runner maps
+one host directory to one container directory and starts every run with `rm -rf` of it, so
+the two runs can destroy each other's case.
 
-**Reason.** Under `pytest -n`, the default `load` distribution may place these tests on
-different workers. Each worker then builds its own module fixture, and both solve the same
-fixed directories `runs/test/l4/gate/routeA_L{0,1,2}` at the same time; the Docker runner maps
-a host directory to one container directory and `copy_in` starts with `rm -rf` of it, so one
-run can delete the other's case while it solves.
+**Evidence.**
 
-**Evidence.** The first two runs of `.github/workflows/openfoam.yml` (ubuntu-latest, `-n 2`,
-runs 46566099085 and 46567720615) failed both route A gates with identical numbers: level 2
-stopped after 387 iterations (initial residuals Ux 3.27e-6, Uy 3.11e-6, p 2.09e-6, not
-converged); `log.simpleFoam` ends in the middle of iteration 387; `log.Allsolve` holds only
-the runner's placeholder "no log produced; exit 3" (exit 3 is the solve script's "cannot
-determine latest time" branch); and `test_force_coeffs_definition_matches_raw_forces`, which
-uses the same fixture, passed in the same run. The local 0.1.0 run with `-n 3` passed
-(REPORT §6), which is consistent with those tests having shared a worker there. The fix is
-confirmed when the openfoam workflow passes with it (see the PR for the run id).
+- Runs 46566099085 and 46567720615 of `.github/workflows/openfoam.yml` (ubuntu-latest,
+  `-n 2`) failed both route A gates: level 2 stopped after 387 iterations (initial residuals
+  Ux 3.27e-6, Uy 3.11e-6, p 2.09e-6, not converged), `log.simpleFoam` ends inside iteration
+  387, and `log.Allsolve` holds only the runner's placeholder "no log produced; exit 3".
+  `test_force_coeffs_definition_matches_raw_forces`, on the same fixture, passed.
+- A first fix marked the three tests `xdist_group` and used `--dist loadgroup`. Run
+  46685651168 failed the same way (level 2 stopped after 494 iterations), with the two
+  failing tests reported from different workers (gw0 and gw1). A five-test toy file showed
+  why: with pytest 9.2.0 and pytest-xdist 3.8.0, `--dist loadgroup` ignored the
+  `xdist_group` marks and split the group over both workers (node ids carried no `@group`
+  suffix); with pytest 8.4.2 the same command kept the group in one worker. `--dist loadfile`
+  kept each toy file in one worker with pytest 9.2.0.
+- The fix is confirmed when the openfoam workflow passes with it (run id in the PR).
+
+**Hypotheses, untested.** Which step of the two concurrent runs removes the other's files
+(the `rm -rf` in `copy_in`, the final `cleanup`, or `docker cp` overwriting the directory)
+was not isolated. The local 0.1.0 run with `-n 3` passed (REPORT §6), presumably because
+those tests happened to share a worker.
 
 **Owner.** hygiene.
