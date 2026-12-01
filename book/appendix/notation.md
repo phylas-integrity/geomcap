@@ -37,7 +37,7 @@ upright differential in $\int_\Omega f\dd x$.
 | $m$, $p$, $t$, $\alpha$ | NACA maximum camber, its chordwise position, thickness (fractions of chord), incidence (rad) | {doc}`I.3 <../p1_geometry/03_naca4>` |
 | $y_t$, $y_c$ | NACA thickness distribution and camber line | {doc}`I.3 <../p1_geometry/03_naca4>` |
 | $S$, $w$ | 2D cross-section and extrusion depth, $\Omega = S\times[0,w]$ in 3D | {doc}`I.2 <../p1_geometry/02_brep>` |
-| $V$, $E$, $F$, $G$ | vertices, edges, faces and genus in the Euler characteristic $V-E+F = 2-2G$ | {doc}`I.2 <../p1_geometry/02_brep>` |
+| $V$, $E$, $F$, $L$, $S$, $G$ | vertices, edges, faces, loops, shells and genus in the Euler-Poincaré formula $V-E+F-(L-F) = 2(S-G)$ | {doc}`I.2 <../p1_geometry/02_brep>` |
 | $v_i$, $M$ | vertices and number of vertices of a closed polyline | {doc}`I.4 <../p1_geometry/04_polylines>` |
 | $\Omega$, $\Gamma = \partial\Omega$ | the solid and its boundary | {doc}`II.1 <../p2_sdf/01_eikonal>` |
 | $d(x)$ | unsigned distance from $x$ to $\Gamma$ | {doc}`II.1 <../p2_sdf/01_eikonal>` |
@@ -49,13 +49,13 @@ upright differential in $\int_\Omega f\dd x$.
 | Symbol | Meaning | Where |
 |---|---|---|
 | $\chi$ | smoothed indicator (mask) of the solid | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
-| $\varepsilon$ | mask half-width, default $1.5h$ | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
+| $\varepsilon$ | mask width parameter, default $1.5h$ | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
 | $h$ | grid spacing (Parts III, IV) or mesh size (Parts V, VI) | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
 | $H_\varepsilon$, $w_\varepsilon$ | the profile $t\mapsto\frac12(1-\tanh(t/\varepsilon))$ and its weight $-H_\varepsilon'$ | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
 | $\mathbf 1_\Omega$ | sharp indicator of $\Omega$ | {doc}`III.1 <../p3_indicator/01_tanh_mask>` |
 | $g$ | integrand of a domain functional $J = \int_\Omega g\dd x$ | {doc}`III.3 <../p3_indicator/03_mask_derivatives>`, {doc}`IV.2 <../p4_shape/02_hadamard>` |
 | $X$, $X(\sigma,\theta)$ | boundary points, parametrised by $\sigma\in\mathbb T = \R/\mathbb Z$ | {doc}`IV.1 <../p4_shape/01_boundary_velocity>` |
-| $V = \partial X/\partial\theta$ | boundary velocity, array shape `(n, 2, d)`; $V_j$ its $j$-th column | {doc}`IV.1 <../p4_shape/01_boundary_velocity>` |
+| $V = \partial X/\partial\theta$ | boundary velocity, array shape `(n, 3, d)` (the $z$-rows are zero); $V_j$ its $j$-th column | {doc}`IV.1 <../p4_shape/01_boundary_velocity>` |
 | $V\cdot n$ | normal velocity; implicit route $-\partial_\theta\phi/\lvert\nabla\phi\rvert$ | {doc}`IV.1 <../p4_shape/01_boundary_velocity>`, {doc}`IV.3 <../p4_shape/03_explicit_implicit>` |
 | $w_i$ | boundary quadrature weights | {doc}`IV.2 <../p4_shape/02_hadamard>` |
 | $T_t$, $\Omega(t)$ | a family of domain transformations and the moved domains | {doc}`IV.2 <../p4_shape/02_hadamard>` |
@@ -71,7 +71,7 @@ upright differential in $\int_\Omega f\dd x$.
 | $L$, $H$ | channel length 2.2 m and height 0.41 m | {doc}`VI.1 <../p6_flow/01_navier_stokes>` |
 | $u$, $P$, $p$ | velocity, pressure, kinematic pressure $p = P/\rho$ | {doc}`VI.1 <../p6_flow/01_navier_stokes>` |
 | $\rho$, $\mu$, $\nu$ | density 1, dynamic and kinematic viscosity, $\nu = 10^{-3}$ | {doc}`VI.1 <../p6_flow/01_navier_stokes>` |
-| $U(y)$, $U_{\text{mean}}$, $U_{\max}$ | inlet profile, its mean 0.2 and maximum 0.3 m/s | {doc}`VI.2 <../p6_flow/02_dfg_benchmark>` |
+| $U(y)$, $U_{\text{mean}}$, $U_{\max}$ | inlet profile, its mean 0.2 and maximum 0.3 m/s | {doc}`VI.1 <../p6_flow/01_navier_stokes>` |
 | $D$, $\mathrm{Re}$ | reference diameter 0.1 m, Reynolds number $U_{\text{mean}}D/\nu = 20$ | {doc}`VI.1 <../p6_flow/01_navier_stokes>` |
 | $F_D$, $F_L$; $C_D$, $C_L$ | drag and lift forces; their coefficients | {doc}`VI.4 <../p6_flow/04_forces>` |
 | $\alpha_u$, $\alpha_p$ | under-relaxation factors in SIMPLE | {doc}`VI.3 <../p6_flow/03_simple>` |
@@ -111,15 +111,35 @@ and the tables above, always decide.
 |---|---|
 | $\phi$, $\varphi$ | $\phi$ is the signed distance function; $\phi_f$ is a face flux in SIMPLE; $\varphi$ is the standard normal density |
 | $\chi$ | smoothed indicator (Parts III, IV); Euler characteristic (Part V) |
-| $p$ | NACA camber position; kinematic pressure; observed order of convergence |
+| $\varepsilon$ | mask width (Parts III, IV, VIII); fTetWild envelope $\varepsilon_{\text{abs}}$, $\varepsilon_{\text{rel}}$ (V.4); successive differences $\varepsilon_{21}$, $\varepsilon_{32}$ (VI.5); bound on the evaluation noise (VII.4) |
+| $n$ | unit normal; number of boundary points or polygon vertices; sample size (VII.3) |
+| $p$ | NACA camber position; query point (II.2); kinematic pressure; observed order of convergence |
 | $r$ | cylinder radius; grid refinement ratio in the GCI ({doc}`VI.5 <../p6_flow/05_mesh_convergence>`) |
-| $J$ | scalar output (functional); Jacobian matrix of a tetrahedron (Part V) |
-| $g$ | integrand of a domain functional (Parts III, IV); gradient of $J$ (Part VII) |
-| $h$ | grid or mesh size; finite-difference half-step $h_i$ (Part VII) |
-| $H$ | channel height; Hessian of $J$ (Part VII); $H_\varepsilon$ is the mask profile |
+| $J$ | scalar output (functional); Jacobian matrix of a tetrahedron (Part V); the rotation by $90^\circ$ (IV.1, exercise) |
+| $g$ | integrand of a domain functional (Parts III, IV); integrand on the unit cube (VII.2); gradient of $J$ (VII.3 to VII.5) |
+| $h$ | grid or mesh size; segment length or station step of a polyline (I.3, I.4); finite-difference half-step $h_i$ (Part VII) |
+| $H$ | channel height; Hessian of $J$ (Part VII); the operator $H(u)$ of SIMPLE (VI.3); $H_\varepsilon$ is the mask profile |
 | $V$ | boundary velocity; number of vertices; volume of a tetrahedron |
-| $\sigma$ | boundary parameter (Part IV); a standard deviation (Part VII) |
+| $L$ | perimeter of a polygon or curve (I.4, III.2); number of loops (I.2); channel length (Part VI) |
+| $P$ | polygon perimeter (I.2, IV.1); an inscribed polygon (V.3); pressure (Part VI); $P_k = 2\Phi(k)-1$ and a point set (Part VII) |
+| $S$ | 2D cross-section and number of shells (I.2); the logistic random variable (Part III); face area vector $S_f$ (VI.3) |
+| $\sigma$ | boundary parameter (Part IV); target arc length $\sigma_k$ (I.4); standard deviation of the logistic variable (Part III); a standard deviation (Part VII) |
 | $s$ | arc length or offset variable; prior scale $s_i$ and sample standard deviation (Part VII) |
-| $k$ | truncation of the normal prior; an index |
-| $\alpha$ | NACA incidence; under-relaxation $\alpha_u$, $\alpha_p$; $1-$ confidence level |
-| $w$ | extrusion depth; mask weight $w_\varepsilon$; quadrature weights $w_i$ |
+| $\tau$ | segment fraction $\tau_k$ (I.4, IV.3); unit tangent (IV.1); patch-rule tolerance (V.1); wall shear stress (VI.1, exercise) |
+| $R$ | clockwise rotation $R(a,b)$ (I.4); remainder $R_\varepsilon$ (III.2); patch rules $R_i$ (V.1); convergence ratio (VI.5) |
+| $c$ | centre of a disc or box; coefficient of the quadratic test function and variance contributions $c_i$ (Part VII) |
+| $\kappa$ | curvature (Parts I, III, IV); kurtosis (VII.3) |
+| $\rho$ | leading-edge radius $\rho_{\text{LE}}$ (I.3); reach and rounding radius (III.2); radius in the centroid bound (V.1); density (Part VI); correlation (VII.5, exercise) |
+| $\beta$ | cosine-spacing angle (I.3); interior angle at a vertex (II.4); exterior angles $\beta_i$ (III.2, exercise) |
+| $\delta$ | an offset or step; $b-a$ in the smooth minimum (II.3); local discrepancy $\delta(a)$ (VII.2); $\theta-\bar\theta$ (VII.4) |
+| $d$ | number of parameters; distance $d(x)$ (Part II); vector $d_f$ joining cell centres (VI.3) |
+| $u$ | upper bounds $u_i$ (I.1); unit roundoff (III.3, VIII.1); velocity (Part VI); point of the unit cube (VII.2) |
+| $t$ | NACA thickness; segment parameter (II.2); argument of $H_\varepsilon(t)$ (Part III); step in $T_t$ (IV.2) |
+| $m$, $M$ | NACA maximum camber; edge multiplicity $m(e)$ (V.4); $N = 2^m$ (VII.2); number of polygon vertices $M$; derivative bounds $M_3$, $M_4$ (VII.4) |
+| $\ell$ | validity bounds $\ell_i$ (I.1); segment or chord lengths (I.4, V.3); a length scale (IV.4) |
+| $a$, $A$ | box half sizes and segment start point (Part II); NACA thickness coefficients $a_i$; coefficients $a_P$, $a_N$ (VI.3); area; system matrix $A$ (VI.3) |
+| $e$ | edge vector $e_k$ (Part II); unit vectors $e_j$; relative difference $e_a$ (VI.5); evaluation noise (VII.4) |
+| $q$ | $\lvert x-c\rvert - a$ in the box SDF (II.1); foot point (II.2); quantiles $q_p$ (VII.3) |
+| $k$ | blend radius of the smooth booleans (II.3); truncation of the normal prior; an index |
+| $\alpha$ | NACA incidence; central angles $\alpha_i$ and arc span (V.1, V.3); under-relaxation $\alpha_u$, $\alpha_p$; $1-$ confidence level |
+| $w$ | extrusion depth; mask weight $w_\varepsilon$; quadrature weights $w_i$; $p - a$ in the segment distance (II.2); chord length (IV.4) |

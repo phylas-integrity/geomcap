@@ -148,7 +148,7 @@ These match `docs/conventions.md`; do not deviate.
 | $n = \nabla\phi/\lvert\nabla\phi\rvert$ | unit normal, pointing **from the solid into the fluid** |
 | $\chi = \tfrac12\bigl(1-\tanh(\phi/\varepsilon)\bigr)$ | smoothed indicator, 1 in the solid; default $\varepsilon = 1.5h$ |
 | $h$ | grid or mesh spacing |
-| $V = \partial X/\partial\theta$ | boundary velocity of boundary points $X$, shape `(n, 2, d)` |
+| $V = \partial X/\partial\theta$ | boundary velocity of boundary points $X$, shape `(n, 3, d)` |
 | $V\cdot n$ | normal velocity; implicit route $-\partial_\theta\phi/\lvert\nabla\phi\rvert$ |
 | $C_D$, $C_L$ | drag and lift coefficients, $C = 2F/(\rho U_{\text{mean}}^2 D)$ per unit depth |
 | $J$ | a scalar output (functional or quantity of interest) |
