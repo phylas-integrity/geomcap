@@ -54,6 +54,18 @@ dev = ["pytest==9.2.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
 # transitive dependency of pyvista/vtk (REPORT deviation 11; continue.md C-005).
 # Install with `uv sync --group examples`.
 examples = ["matplotlib==3.11.2"]
+# The theory book (book/, served at /theory/). Jupyter Book 1.x (Sphinx + sphinx-book-theme).
+# CI renders committed notebook outputs only: `uv run --only-group book jupyter-book build book/`.
+# Executing notebooks locally needs geomcap too: `uv run --group book python book/tools/run_notebooks.py`.
+book = [
+    "jupyter-book==1.0.4.post1",
+    "sphinx-proof==0.4.1",
+    "sphinx-exercise==1.2.2",
+    "sphinxcontrib-bibtex==2.7.0",
+    "sphinx-book-theme==1.3.0",
+    "jupytext==1.19.7",
+    "matplotlib==3.11.2",
+]
 
 [build-system]
 requires = ["hatchling"]

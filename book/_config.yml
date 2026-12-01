@@ -1,0 +1,88 @@
+# Jupyter Book 1.x configuration for the geomcap theory book.
+# Build:   uv run --only-group book jupyter-book build book/
+# Execute: uv run --group book python book/tools/run_notebooks.py   (local only; outputs are committed)
+title: "geomcap: theory"
+author: geomcap contributors
+copyright: "2026"
+logo: ""
+only_build_toc_files: true
+exclude_patterns: [CONTRIBUTING-book.md, tools/*, data/*, _build/*]
+
+execute:
+  # Notebooks are executed locally and committed with their outputs (see CONTRIBUTING-book.md).
+  # CI never executes them: it has no geomcap environment in the docs job, and outputs that
+  # quote logged numbers must not drift between builds.
+  execute_notebooks: "off"
+  timeout: 30
+
+parse:
+  myst_enable_extensions:
+    - amsmath
+    - colon_fence
+    - deflist
+    - dollarmath
+    - html_image
+    - linkify
+    - substitution
+
+bibtex_bibfiles:
+  - references.bib
+
+latex:
+  latex_documents:
+    targetname: geomcap-theory.tex
+
+repository:
+  url: https://github.com/phylas-integrity/geomcap
+  path_to_book: book
+  branch: main
+
+html:
+  use_repository_button: true
+  use_issues_button: false
+  use_edit_page_button: false
+  use_download_button: true
+  use_multitoc_numbering: true
+  home_page_in_navbar: true
+  baseurl: https://phylas-integrity.github.io/geomcap/theory/
+  extra_footer: |
+    <p>Part of <a href="https://phylas-integrity.github.io/geomcap/">geomcap</a>,
+    released under the Apache License 2.0.</p>
+
+# No Binder, JupyterHub, Colab or Thebe: geomcap's notebooks import geomcap, whose
+# dependencies (OCP, Gmsh, OpenFOAM tooling) make hosted launch environments impractical.
+launch_buttons:
+  notebook_interface: classic
+  binderhub_url: ""
+  jupyterhub_url: ""
+  colab_url: ""
+  thebe: false
+
+sphinx:
+  extra_extensions:
+    - sphinx_proof
+    - sphinx_exercise
+  config:
+    html_show_copyright: true
+    html_last_updated_fmt: ""
+    numfig: true
+    math_numfig: true
+    numfig_secnum_depth: 1
+    math_eqref_format: "({number})"
+    bibtex_reference_style: author_year
+    bibtex_default_style: plain
+    proof_minimal_theme: false
+    suppress_warnings: ["mystnb.unknown_mime_type"]
+    mathjax3_config:
+      tex:
+        macros:
+          R: '\mathbb{R}'
+          grad: '\nabla'
+          dd: '\,\mathrm{d}'
+    html_theme_options:
+      show_toc_level: 2
+      repository_url: https://github.com/phylas-integrity/geomcap
+      path_to_docs: book
+      use_repository_button: true
+      use_download_button: true
+      use_fullscreen_button: true
