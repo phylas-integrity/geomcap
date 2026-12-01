@@ -6,7 +6,7 @@ author: geomcap contributors
 copyright: "2026"
 logo: ""
 only_build_toc_files: true
-exclude_patterns: [CONTRIBUTING-book.md, tools/*, data/*, _build/*]
+exclude_patterns: [CONTRIBUTING-book.md, REVIEW.md, tools/*, data/*, _build/*]
 
 execute:
   # Notebooks are executed locally and committed with their outputs (see CONTRIBUTING-book.md).
