@@ -15,7 +15,8 @@ _RES_RE = re.compile(
     r"Solving for (\w+), Initial residual = " + FLOAT + ", Final residual = " + FLOAT
     + r", No Iterations (\d+)"
 )
-_TIME_RE = re.compile(r"^Time = " + FLOAT + r"\s*$", re.M)
+# openfoam.com prints "Time = 12", openfoam.org (11) prints "Time = 12s"
+_TIME_RE = re.compile(r"^Time = " + FLOAT + r"s?\s*$", re.M)
 
 
 def parse_check_mesh(text: str) -> dict:
@@ -122,7 +123,10 @@ def read_dat_series(case_dir: Path, fo_name: str, file_name: str) -> tuple[list[
 
 def read_force_coeffs(case_dir: Path, fo_name: str = "forceCoeffs") -> dict[str, np.ndarray]:
     """Column arrays (``Time``, ``Cd``, ``Cl``, ...) of the forceCoeffs output."""
-    names, data = read_dat_series(case_dir, fo_name, "coefficient.dat")
+    try:
+        names, data = read_dat_series(case_dir, fo_name, "coefficient.dat")
+    except FileNotFoundError:   # openfoam.org writes <name>/<time>/forceCoeffs.dat
+        names, data = read_dat_series(case_dir, fo_name, "forceCoeffs.dat")
     return {n: data[:, i] for i, n in enumerate(names) if i < data.shape[1]}
 
 

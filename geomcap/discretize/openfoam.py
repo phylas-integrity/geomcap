@@ -56,11 +56,13 @@ SCRIPT_HEAD = '#!/bin/bash\ncd "$(dirname "$0")" || exit 1\n'
 
 def solve_script(solver: str, window: int = foam_case.CD_WINDOW,
                  cd_tol: float = foam_case.CD_CHANGE_TOL,
-                 max_chunks: int = foam_case.MAX_EXTEND_CHUNKS) -> str:
+                 max_chunks: int = foam_case.MAX_EXTEND_CHUNKS,
+                 coeff_file: str = "coefficient.dat") -> str:
     """Phase 1: solve until residualControl (or max_iter). Phase 2: continue in chunks of
     ``window`` iterations with residualControl removed until max - min of C_D over the last
     ``window`` iterations is below ``cd_tol`` (at most ``max_chunks`` chunks). So at least
     ``window`` iterations always follow phase 1 and the window criterion is evaluable;
+    ``coeff_file`` is the forceCoeffs output name (openfoam.org: ``forceCoeffs.dat``);
     ``run_case`` re-evaluates the full criterion in Python. Dictionaries are restored."""
     return SCRIPT_HEAD + rf"""for f in system/controlDict system/fvSolution; do
   if [ -f "$f.geomcap" ]; then cp "$f.geomcap" "$f"; else cp "$f" "$f.geomcap"; fi
@@ -73,7 +75,7 @@ latest() {{ foamListTimes -latestTime -noFunctionObjects 2>/dev/null | tail -n 1
 cd_change() {{
   local files col
   files=$(ls -d postProcessing/forceCoeffs/*/ | sed 's|.*/\([^/]*\)/$|\1|' | sort -g \
-          | sed 's|^|postProcessing/forceCoeffs/|; s|$|/coefficient.dat|')
+          | sed 's|^|postProcessing/forceCoeffs/|; s|$|/{coeff_file}|')
   col=$(grep -h '^# *Time' $files | head -n 1 \
         | awk '{{for (i = 2; i <= NF; i++) if ($i == "Cd") print i - 1}}')
   cat $files | grep -v '^#' | tail -n {window + 1} \
@@ -189,7 +191,9 @@ def write_case(geometry, case_dir, level: int = 1, route: str = "A", **opts) -> 
                            u_inf=force_ref["mag_u"])
     foam_case.write_text_lf(case_dir / ALLMESH, SCRIPT_HEAD + mesh_script)
     solver = "foamRun" if flavour == "openfoam.org" else "simpleFoam"
-    foam_case.write_text_lf(case_dir / ALLSOLVE, solve_script(solver))
+    foam_case.write_text_lf(case_dir / ALLSOLVE, solve_script(
+        solver, coeff_file="forceCoeffs.dat" if flavour == "openfoam.org"
+        else "coefficient.dat"))
     foam_case.write_meta(case_dir, {
         "route": route, "level": int(level), "theta": theta, "w": w,
         "geometry": type(geometry).__name__, "flavour": flavour, "max_iter": max_iter,

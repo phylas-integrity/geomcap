@@ -51,7 +51,26 @@ def load_valid(path: Path) -> dict | None:
 
 
 def solve(name: str, level: int, *, runner=None, route: str = "A", force: bool = False,
-          geometry=None, **opts) -> dict:
+          geometry=None, attempts: int = 3, **opts) -> dict:
+    """``_solve`` with retries on transient Docker errors (a slow ``docker inspect`` under
+    load raised ``TimeoutExpired`` once); every attempt starts the case from scratch."""
+    import subprocess
+
+    for i in range(attempts):
+        try:
+            return _solve(name, level, runner=runner, route=route, force=force,
+                          geometry=geometry, **opts)
+        except (subprocess.TimeoutExpired, RuntimeError) as exc:
+            print(f"[retry] {name}: attempt {i + 1} failed: {type(exc).__name__}: "
+                  f"{str(exc)[:200]}", flush=True)
+            if i == attempts - 1:
+                raise
+            time.sleep(60)
+    raise AssertionError("unreachable")
+
+
+def _solve(name: str, level: int, *, runner=None, route: str = "A", force: bool = False,
+           geometry=None, **opts) -> dict:
     """Write, mesh and solve one case (resumable by ``name``)."""
     from geomcap.discretize import openfoam
 
