@@ -160,7 +160,7 @@ def main() -> int:
                       "so": {"mean": so["mean"], "std": so["std_truncnorm_m4"]},
                       "conv": [(c["n"], round(c["mean"], 6), round(c["std"], 6),
                                 c["fo_std_inside_std_ci95"]) for c in conv]}, indent=None))
-    print(f"wrote {p.relative_to(ROOT).as_posix()}")
+    print(f"wrote {p.name}")
     return 0
 
 
