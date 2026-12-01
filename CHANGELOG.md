@@ -7,7 +7,9 @@ change public interfaces.
 
 ## [Unreleased]
 
-Planned as 0.2.0. No v0.1.0 default, gate or tolerance changed.
+## [0.2.0] - 2026-12-01
+
+No v0.1.0 default, gate or tolerance changed.
 
 ### Added
 
@@ -132,5 +134,6 @@ First public release.
 - The openfoam.org dictionary variants have never been run against an openfoam.org install.
 - See `REPORT.md` §4 and §5 for the full list of deviations and untested hypotheses.
 
-[Unreleased]: https://github.com/phylas-integrity/geomcap/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/phylas-integrity/geomcap/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/phylas-integrity/geomcap/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phylas-integrity/geomcap/releases/tag/v0.1.0

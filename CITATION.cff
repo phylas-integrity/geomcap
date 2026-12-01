@@ -10,8 +10,8 @@ abstract: >-
   It is validated on the DFG 2D-1 cylinder benchmark.
 authors:
   - name: "geomcap contributors"
-version: 0.1.0
-date-released: "2026-11-30"
+version: 0.2.0
+date-released: "2026-12-01"
 license: Apache-2.0
 repository-code: "https://github.com/phylas-integrity/geomcap"
 url: "https://github.com/phylas-integrity/geomcap"
