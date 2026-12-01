@@ -51,7 +51,7 @@ from scipy.stats import qmc
 from geomcap import parallel
 from geomcap.core.types import UNTAGGED, runs_dir, theta_key
 
-#: Fixed Owen-scrambling seed for the Sobol sequence (decision L5-001).
+#: Fixed seed of the scrambled Sobol sequence (scipy's LMS+shift scrambling; decision L5-001).
 SOBOL_SEED: int = 1729
 
 #: Hard cap on worker processes (spec Part B section 6: shared machine). The effective

@@ -79,3 +79,28 @@ was not isolated. The local 0.1.0 run with `-n 3` passed (REPORT §6), presumabl
 those tests happened to share a worker.
 
 **Owner.** hygiene.
+
+## H-004 pytetwild fallback boundary: cause located, gate unchanged
+
+**Decision.** The L3 gate-5 limitation (`output_boundary_watertight: false`) is documented
+in README (Limitations) and REPORT §6b. Gate 5 and `volume_mesh` are not changed.
+`scripts/checks/tetwild_boundary.py` is kept so the check can be repeated.
+
+**Reason.** The question was whether the non-watertight boundary comes from pytetwild's
+output or from the boundary-extraction tolerance. The extraction
+(`mesh_util.tet_boundary_faces`) is exact, by vertex index, with no tolerance; the evidence
+places the defect in the tet mesh.
+
+**Evidence.** `runs/checks/tetwild_boundary.json` (re-mesh of
+`runs/test/l3/fixtures/punched_cylinder_geometry.step`, h = 2.5 mm): 53437 tets, 11567
+points, 9666 boundary triangles; 0 open edges; 4 non-manifold edges, each in 4 boundary
+triangles, at z = 0.009697 to 0.01001 m and 0.0397 to 0.0461 m from the axis; distinct
+points 11567 at merge tolerances 0, 1e-12, 1e-9 and 1e-7 m; 0 unreferenced points; 1
+face-connected tet component. check_surface: trimesh `is_watertight` false, manifold3d
+`NoError` (genus 0). The original gate log has 54529 tets, so fTetWild's output differs
+between runs; the non-manifold edges were measured on the re-mesh only.
+
+**Hypotheses, untested.** That the pinched edges come from fTetWild's envelope around the
+open rim of the removed front face, where the input has 126 boundary edges.
+
+**Owner.** hygiene.

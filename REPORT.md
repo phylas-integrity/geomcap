@@ -78,6 +78,9 @@ Failures that occurred during the build and were resolved, not hidden:
 | Monte Carlo (64 solves) | 5.589317 | [5.574054, 5.605874] | 0.064361 | [0.053125, 0.073301] |
 | First order (7 solves) | 5.588796 | — | 0.064795 | — |
 
+The Monte Carlo std uses `ddof=1`. On a scrambled Sobol design this estimator is biased high
+by up to a factor √(64/63), about 0.8 % at n = 64 (theory book ch. 7.3); see §6b.
+
 **Per-parameter variance contributions** (first order, FD steps of 1σ each; `docs/decisions/L5.md` L5-007):
 
 | Parameter | ∂C_D/∂θ | Variance contribution | Fraction |
@@ -103,7 +106,7 @@ The histogram with both estimates marked is `runs/uq/cd_histogram.png`.
 9. **UQ driver** runs each realisation in its own process instead of a shared pool, after one pool worker died and failed 60 jobs at once (L5-010).
 10. **Host sleep.** The host slept from 2026-11-29 02:40:52 to 2026-11-30 07:55:09 during the lane runs. A process-scoped keep-awake request was held afterwards (D-017).
 11. **matplotlib** is used by `examples/run_uq.py` but is not pinned directly. It comes in transitively through pyvista and vtk at 3.11.2 in `uv.lock` (integration notes).
-12. **Route B** is meshed and passes checkMesh, but is not solved. The spec makes solving it optional.
+12. **Route B** is meshed and passes checkMesh, but is not solved. The spec makes solving it optional. **Superseded after release:** the CFD accuracy study solves Route B for NACA 2412 at Re = 1000 on levels 0-2, all converged (C_D 0.120112, C_L 0.024483 on level 2), with no published reference compared; the 0.1.0 gates still only mesh it (§6b; `docs/decisions/cfd-accuracy.md` CFD-007).
 13. **CI** is written for ubuntu-latest and windows-latest but has never run, because the build does not push.
 14. **The OpenFOAM/foamlib boundary is a module family, not a single module.** foamlib is imported in `geomcap/discretize/foam_case.py` and `foam_fields.py`, and OpenFOAM handling is spread over `openfoam.py` and the `foam_*.py` modules. The contract test enforces that family boundary: nothing outside `openfoam.py`/`foam_*.py` imports foamlib or classy_blocks (D-013; verifier F5.1). Rule 9 asks for a single module.
 15. **Route B pipeline.** The STL is stretched in z, and the mesh is built with blockMesh, snappyHexMesh, `extrudeMesh`, `createPatch` and `transformPoints`, using slip walls and U_inf = 1 for meshing (`docs/decisions/L4.md` L4-005; verifier N5.1).
@@ -112,12 +115,12 @@ The histogram with both estimates marked is `runs/uq/cd_histogram.png`.
 
 ## 5. Hypotheses, untested
 
-- The low observed order of C_D convergence (0.585) may reflect a pre-asymptotic regime on these meshes, or the O-grid grading. No refinement study beyond 3 levels was run (`docs/decisions/L4.md`).
+- The low observed order of C_D convergence (0.585) may reflect a pre-asymptotic regime on these meshes, or the O-grid grading. No refinement study beyond 3 levels was run (`docs/decisions/L4.md`). **Resolved after release (CFD study, §6b):** with level 3 the observed order on levels 1-3 is 0.829, so levels 0-2 are pre-asymptotic. Iterative error, the `bounded` keyword, non-uniform refinement and the convection scheme as the cause were refuted; one-direction refinements change C_D with opposite signs and partly cancel, and the downstream grading shifts level-1 C_D by −0.006788 (CFD-004).
 - The 3.98e-6 residual of the quadratic fit in L4.4 may come from mesh-coordinate rounding. L5 instead attributes most of it to a cubic term (L5-007). Neither explanation was isolated experimentally.
 - Docker Desktop's VM-creation timeout coincided with low free memory on the build machine. No experiment separated that from stale WSL service state (D-005).
 - The L5 attempt-1 pool worker death: the same realisations meshed fine serially, and no cause was identified (L5 decisions).
-- Sliver tets on the thin extruded fluid (min scaled Jacobian ≈ 5e-5, none inverted). `Mesh.OptimizeNetgen` or h ≤ w/2 might fix them; neither was tried (`docs/decisions/L3.md` L3-007).
-- The openfoam.org dictionary variants were written but never run against an openfoam.org install (`docs/decisions/L4.md`).
+- Sliver tets on the thin extruded fluid (min scaled Jacobian ≈ 5e-5, none inverted). `Mesh.OptimizeNetgen` or h ≤ w/2 might fix them; neither was tried (`docs/decisions/L3.md` L3-007). **Resolved after release (CFD study, §6b):** both were tried. h = w/2 = 0.005 with the default options gives a minimum scaled Jacobian of 0.176; the opt-in `optimize_netgen=1` raises it from 4.65e-5 to 0.0269 at h = 0.04. The defaults are unchanged (CFD-009, CFD-010).
+- The openfoam.org dictionary variants were written but never run against an openfoam.org install (`docs/decisions/L4.md`). **Resolved after release (CFD study, §6b):** they run on OpenFOAM 11 after three fixes found by running them; level-1 C_D 5.588796357 equals v2512's to 2.8e-10 (5e-11 relative) in 414 iterations (CFD-008).
 
 ## 6. Verifier findings
 
@@ -364,6 +367,116 @@ After the verification above, a continuation pass hardened the tests. Every chan
 - **F4.2 fixed (C-002).** The PENDING-DEPENDENCY skip paths are removed: an L1 error now fails the L3 gates (`tests/l3_mesh/conftest.py`, line 152) and the L2.5 cross-check (`tests/l2_diff/test_gate_l1_crosscheck.py`, line 138) instead of skipping them.
 - **F4.3 fixed (C-003).** Each L5 gate has its own working directory under `runs/test/l5/` (`tests/l5_uq/conftest.py::gate_root`, used at `test_gate_materialise.py:28` and `test_gate_solve.py:38`), so the gates no longer share files and never write `runs/uq/`.
 - **Deviations 11, 13 and 17 superseded.** matplotlib is pinned in the `examples` dependency group (C-005); the OpenFOAM image is pinned and checked by digest (C-004); CI now runs on ubuntu-latest and windows-latest (non-OpenFOAM tests). Combined parallelism is capped by `GEOMCAP_MAX_WORKERS` (C-006, verifier N5.4).
+
+## 6b. Post-release studies
+
+Two studies were run after the 0.1.0 release, and the notes below were added from review of
+the theory book. No v0.1.0 default, gate or tolerance changed, and no number in §1-§3 or the
+verbatim §6 changed.
+
+### Shape uncertainty with N = 256
+
+**UQ extended to N = 256 (post-v0.1.0 study).** Prior and Sobol seed 1729 unchanged. All 256 level-1 solves and the 7 FD solves were re-run; none was reused. The first 64 points equal v0.1.0's design bit for bit, and their C_D values match v0.1.0's with a maximum absolute difference of 0.0. Source: `docs/assets/data/study_uq_summary.json`, built from `study_uq_level1.json`, `study_uq_fd.json` and `study_uq_level2.json`. Bootstrap: percentile, B = 2000, seed 0.
+
+| N | MC mean [95 % CI] | MC std [95 % CI] | First-order std inside CI |
+|---|---|---|---|
+| 16 | 5.591258 [5.561526, 5.622212] | 0.066313 [0.042070, 0.084271] | yes |
+| 32 | 5.588915 [5.567472, 5.611189] | 0.065219 [0.048238, 0.078669] | yes |
+| 64 | 5.589317 [5.574054, 5.605874] | 0.064361 [0.053125, 0.073301] | yes |
+| 128 | 5.588899 [5.577579, 5.600575] | 0.065354 [0.056889, 0.073084] | yes |
+| 256 | 5.589266 [5.580852, 5.597588] | 0.065378 [0.059418, 0.071239] | yes |
+
+- **First order (unchanged).** Mean J(θ̄) = 5.588796 and std 0.064795, which is −0.89 % against the N = 256 MC std. r carries 99.17 % of the variance.
+- **Second order.** `moments.second_order` takes the diagonal Hessian from the same 7 FD solves. It gives mean 5.589185, a shift of +0.000389; the MC shift is +0.000470 with 95 % CI [−0.007945, +0.008792]. Its std is 0.064796.
+- **Level-2 check.** On the first 16 points, level 1 minus level 2 is +0.004298 in the mean (paired-difference std 0.000031; 0.26 times the N = 256 mean-CI width of 0.016737) and +0.000024 in the std (0.002 times the std-CI width of 0.011821).
+- **Detail.** Decisions are in `docs/decisions/uq-256.md`; results and figures are on `docs/studies/uq-256.md`.
+
+### CFD accuracy
+
+Details: `docs/studies/cfd-accuracy.md`; decisions CFD-001 to CFD-010 in
+`docs/decisions/cfd-accuracy.md`. Data: `runs/studies/cfd/*.json` (written by
+`scripts/studies/cfd/`). No v0.1.0 default changed.
+
+**Refinement, Route A, nominal θ** (`runs/studies/cfd/refinement.json`):
+
+| Level | Cells | C_D | C_L | Iterations | Solver CPU (s) |
+|---|---|---|---|---|---|
+| 0 | 2240 | 5.595243 | 0.007844 | 355 | 4.7 |
+| 1 | 8960 | 5.588796 | 0.009622 | 414 | 37.4 |
+| 2 | 35840 | 5.584499 | 0.010277 | 846 | 455.2 |
+| 3 | 143360 | 5.582079 | 0.010491 | 2400 | 4142.0 |
+
+- Observed order 0.585 (levels 0-1-2) and 0.829 (1-2-3); Richardson 5.575901 and 5.578965
+  (reference 5.5795); GCI on level 3 0.070% (±0.0039, Fs = 1.25). Level 4 was not run:
+  projected serial solver CPU ≈ 37700 s (13300 s at level 3's iteration count), above the
+  3 h limit.
+- Diagnosis (`runs/studies/cfd/diagnosis.json`). Refuted: iterative error (ΔC_D ≤ 3.5e-9
+  at residualControl 1e-11), the `bounded` keyword (≤ 1e-12), non-uniform refinement (all
+  block counts double), and the convection scheme as the cause (the central-minus-default
+  gap converges at second order through level 3: 5.581547 vs 5.582079 at level 3).
+  Supported: the level 0-2 meshes are pre-asymptotic; one-direction refinements at level 1
+  change C_D with opposite signs (n_r: +0.005238, n_c: −0.008701, n_d: +0.001110; all:
+  −0.004297); downstream grading g_d = 1 shifts level-1 C_D by −0.006788.
+
+**Route B solved** (`runs/studies/cfd/route_b.json`): NACA 2412, α = 0, U∞ = 1 m/s,
+c = 1 m, ν = 1e-3 m²/s (Re = 1000), steady laminar. C_D 0.111501 / 0.118025 / 0.120112 and
+C_L −0.023175 / 0.020262 / 0.024483 on levels 0/1/2 (2340 / 2769 / 5947 cells), all
+converged. No published reference compared.
+
+**openfoam.org** (`runs/studies/cfd/org.json`): runs on `openfoam/openfoam11-paraview510:11`
+(digest `sha256:fd10956e...be181`) after three dictionary/parser fixes; level-1 C_D
+5.588796357 against v2512's 5.588796357 (2.8e-10 apart), 414 iterations in both.
+
+**Sliver tets** (`runs/studies/cfd/slivers.json`): minimum scaled Jacobian, Gmsh defaults
+→ opt-in `optimize_netgen=1`: CylinderChannel fluid h = 0.04: 4.65e-5 → 0.0269 (4182 → 5192
+tets); h = 0.01: 6.27e-4 → 0.0996 (65671 → 69029); Naca4 solid h = 0.01: 6.44e-5 →
+7.50e-4 (14397 → 15779). h = w/2 = 0.005 with the defaults gives 0.176 (405625 tets).
+`optimize_threshold=0.6` alone leaves the fluid minimum unchanged. Defaults kept (CFD-010).
+
+This resolves the §5 hypotheses on the low order, the openfoam.org dictionaries and the
+sliver tets, and deviation 12 (Route B not solved).
+
+### Notes added after release
+
+- **Sobol scrambling is LMS+shift, not Owen scrambling.** L5-001 called the scrambling of
+  `scipy.stats.qmc.Sobol(scramble=True)` "Owen scrambling". scipy 1.18.1 documents and
+  implements a linear matrix scramble with a digital random shift (LMS+shift, Matoušek 1998)
+  for Sobol; its Halton sampler is the one that uses Owen scrambling. The points and the seed
+  are unchanged. A dated correction is appended to L5-001 in `docs/decisions/L5.md` and
+  `DECISIONS.md`.
+- **The bootstrap interval for the std is conservative on the Sobol design.** The L5.3 gate
+  uses an i.i.d. percentile bootstrap on 64 scrambled Sobol points. For the linear stand-in
+  of the study (true std 0.064795), the sample std over 200 scramblings scatters with a
+  standard deviation of 1.21e-3, while the bootstrap standard error implied by the intervals
+  (width / 3.92) averages 5.68e-3, about 4.7 times larger, and 200 of 200 intervals contain
+  the true std (theory book ch. 7.3, `book/p7_uq/03_bootstrap.ipynb`). The gate's interval
+  is therefore wider than the design warrants, so the gate is more lenient than its nominal
+  95 % suggests. The gate is not changed. Coverage was measured for this linear stand-in, not for C_D
+  itself.
+- **The `ddof=1` std is biased high on a scrambled Sobol design**, by up to √(n/(n−1)),
+  about 0.8 % at n = 64: the mean over the same 200 scramblings is 0.065354 against
+  √(64/63) × 0.064795 = 0.065307 (theory book ch. 7.3). The shift, about 5.1e-4, is 2.5 % of
+  the width of the std interval in §3 (0.020176); the reported values are not corrected.
+- **GCI reference.** The CFD study's grid convergence index follows Roache (1997), as cited
+  in the theory book (Part VI, ch. 5). The ASME procedure paper usually cited with it
+  ("Procedure for Estimation and Reporting of Uncertainty Due to Discretization in CFD
+  Applications", J. Fluids Eng. 130(7), 078001, 2008, doi:10.1115/1.2960953) is not cited:
+  its Crossref record lists no authors, and the publisher's page could not be read to check
+  them.
+- **pytetwild fallback boundary is not watertight.** The L3 gate-5 log
+  (`runs/logs/l3/test_gate5_tetwild_fallback_punched_step__geometry.json`) records
+  `output_boundary_watertight: false` and `output_boundary_manifold: false` for the fallback
+  mesh (54529 tets). Gate 5 asks only for routing to pytetwild and all tet volumes > 0, which
+  passed. A re-mesh of the same input (`scripts/checks/tetwild_boundary.py`, output
+  `runs/checks/tetwild_boundary.json`; 53437 tets this time, so the fTetWild output is not
+  reproducible run to run) shows the cause is in the pytetwild output, not in boundary
+  extraction: the boundary, extracted exactly by vertex index, has 0 open edges and 4 edges
+  each shared by 4 boundary triangles (two boundary sheets pinched along an edge), all at
+  z = 0.0097 to 0.0100 m, next to the removed front face (z = w = 0.01 m), and 0.040 to
+  0.046 m from the cylinder axis. There are no coincident vertices at any tolerance from 0 to
+  1e-7 m, and the tets form one face-connected component, so no merge tolerance would change
+  the result. manifold3d accepts the surface (status NoError, genus 0); trimesh and the edge
+  count reject it. The gate is not changed (docs/decisions/hygiene.md H-004).
 
 ## 7. Next-step hooks
 

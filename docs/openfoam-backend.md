@@ -93,7 +93,12 @@ that needs elevation or a reboot.
 
 The flavour is detected from `$WM_PROJECT_VERSION`: `vNNNN` is openfoam.com, a plain number
 is openfoam.org. Dictionaries are written for the detected flavour. The openfoam.org variants
-exist but have never been run against an openfoam.org installation (`REPORT.md` §5).
+were not run for 0.1.0. The post-release CFD study ran them on OpenFOAM 11
+(`openfoam/openfoam11-paraview510:11`) after three fixes, and the level-1 C_D matched v2512's
+to 5e-11 relative ([CFD accuracy study](studies/cfd-accuracy.md); `docs/decisions/cfd-accuracy.md`
+CFD-008). That image is driven with `docker_runner(image, container, env_script=..., user=...)`:
+its login shell does not load OpenFOAM and its default user cannot create `/cases`, and
+`get_runner()` sets neither option.
 
 ## Cases
 
@@ -113,12 +118,14 @@ exist but have never been run against an openfoam.org installation (`REPORT.md` 
   to `residualControl` 1e-8, then in chunks of 200 iterations until the C_D window criterion
   holds (at most 20 chunks) (`DECISIONS.md` L4-003).
 
-### Route B: arbitrary STL (meshed only)
+### Route B: arbitrary STL
 
 Background `blockMesh` and `snappyHexMesh` around the STL from `to_stl` (used for `Naca4`),
 then `extrudeMesh`, `createPatch` and `transformPoints` to a one-cell-thick 2D mesh. It
-passes `checkMesh` with no failed checks at three levels but is not solved in 0.1.0
-(`DECISIONS.md` L4-005).
+passes `checkMesh` with no failed checks at three levels. The 0.1.0 gates do not solve it
+(`DECISIONS.md` L4-005); the post-release CFD study solves the NACA 2412 case at Re = 1000
+on levels 0-2, with no published reference to compare against
+([CFD accuracy study](studies/cfd-accuracy.md), CFD-007).
 
 ## Cost (0.1.0 validation machine, 8 logical cores)
 

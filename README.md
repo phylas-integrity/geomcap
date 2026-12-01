@@ -22,6 +22,8 @@ and boundary velocity in pure JAX, tagged surface and volume meshes, a ready-to-
 case with force coefficients, Monte Carlo and first-order uncertainty estimates over
 manufacturing tolerances, and GLB files with per-vertex fields for viewing. It is validated
 end to end against the DFG 2D-1 cylinder benchmark, and every gate is an ordinary test.
+The mathematics behind each stage is written up in the
+[theory book](https://phylas-integrity.github.io/geomcap/theory/).
 
 ## Features
 
@@ -260,6 +262,34 @@ Every view is rendered from artefacts this build wrote to disk (meshes, OpenFOAM
 
 *The 64 UQ realisation cylinders, stacked along z in id order, with deviations from the nominal theta drawn x12 and radius in colour. Source: `runs/uq/materialise_summary.json`.*
 
+## Studies
+
+Two studies were run after the 0.1.0 release. Neither changed a default or a gate; their
+pages on the [docs site](https://phylas-integrity.github.io/geomcap/) give every number with
+its data file.
+
+### Shape uncertainty with 256 realisations
+
+**Shape uncertainty, extended to N = 256** ([study page](https://phylas-integrity.github.io/geomcap/studies/uq-256/)). Using the same prior and Sobol seed, the first 64 points and their C_D values reproduce v0.1.0 exactly. At N = 256 the Monte Carlo C_D is mean 5.589266 [5.580852, 5.597588] and std 0.065378 [0.059418, 0.071239] (95 % percentile bootstrap). The 7-solve first-order std, 0.064795, lies inside the std CI at every N from 16 to 256. The second-order mean shift, +0.00039, agrees in sign with the MC shift of +0.00047, but it is about 43 times smaller than the MC mean-CI width. Over 16 shapes, level 1 sits 0.0043 above level 2 in the mean, which is 0.26 times the mean-CI width; the std differs by only 2.4e-5.
+
+![Convergence of the MC mean and std with N](docs/assets/img/study_uq_convergence.png)
+
+*Data: `docs/assets/data/study_uq_summary.json`.*
+
+### CFD accuracy
+
+A post-release study ([docs/studies/cfd-accuracy.md](docs/studies/cfd-accuracy.md)) refined
+the DFG 2D-1 Route A mesh to level 3 (143,360 cells): C_D = 5.582079, 0.046% above the
+reference 5.5795. The observed order rises from 0.585 (levels 0-2) to 0.829 (levels 1-3),
+and the Richardson value moves to 5.578965 (GCI 0.070%, Fs = 1.25), so levels 0-2 were
+pre-asymptotic. One-direction refinements change C_D with opposite signs and partly
+cancel. Iterative error, the `bounded` keyword and the convection scheme are ruled out:
+the central-differencing and default solutions converge towards each other at second order
+(5.581547 vs 5.582079 at level 3). The Route B NACA 2412 case now solves (Re = 1000,
+α = 0, laminar: C_D 0.1201, C_L 0.0245 on level 2). The openfoam.org dictionaries run on OpenFOAM 11 and match v2512 to
+5e-11 relative. Gmsh slivers in the thin fluid go away at h ≤ w/2 (minimum scaled Jacobian 0.176). The
+opt-in Netgen optimiser raises the minimum from 4.65e-5 to 0.0269 at h = 0.04.
+
 ## Conventions
 
 | Item | Rule |
@@ -326,16 +356,23 @@ upstream licence text).
 ## Limitations
 
 - Two reference shapes only (`CylinderChannel`, `Naca4`), both 2D extrusions.
-- Route B (snappyHexMesh from STL) is meshed and passes `checkMesh`, but is not solved.
-- Only openfoam.com v2512 in Docker has been validated. The openfoam.org dictionaries and
-  the WSL backend have not been run.
-- The observed order of C_D convergence (0.585) is low; no refinement beyond three levels
-  was run.
-- Sliver tets (minimum scaled Jacobian about 5e-5, none inverted) appear in the thin
-  extruded fluid domain.
+- Route B (snappyHexMesh from STL) is solved only in the CFD study (NACA 2412, Re = 1000),
+  with no published reference to compare against; the 0.1.0 gates mesh it but do not solve it.
+- The gates and examples are validated on openfoam.com v2512 in Docker. The openfoam.org
+  dictionaries run on OpenFOAM 11 in the CFD study (level-1 C_D equal to v2512's to 5e-11
+  relative); the WSL backend has not been run.
+- On the 0.1.0 levels 0-2 the observed order of C_D convergence is 0.585. The CFD study's
+  level 3 gives 0.829 on levels 1-3, so levels 0-2 are pre-asymptotic.
+- With the default Gmsh options, sliver tets (minimum scaled Jacobian about 5e-5, none
+  inverted) appear in the thin extruded fluid domain. They go away at h ≤ w/2, or with the
+  opt-in `volume_mesh(..., optimize_netgen=1)` (CFD study).
+- The pytetwild fallback mesh for open surfaces has valid tets (all volumes > 0, the gate),
+  but its boundary is not guaranteed watertight: in the gate-5 case it has 4 non-manifold
+  edges near the open face (REPORT §6b).
 - GLB positions are float32 (glTF has no float64), so the 1e-6 geometry guarantee holds only
   within about 8 m of the origin.
-- The viewer has been checked statically only, not in a browser.
+- `examples/viewer.html` has been checked statically only, not in a browser. The docs-site
+  3D demo viewer has been rendered in headless Chrome.
 
 REPORT §4 and §5 list every deviation and untested hypothesis.
 
@@ -352,7 +389,7 @@ From REPORT §7 (next-step hooks):
   (`volume_mesh(..., domain="solid")`). Still needed: mapping the `body` wall-pressure field
   onto the solid's surface faces as tractions, and export to a structural solver's input
   format.
-- Solving Route B, and validating the openfoam.org flavour and the WSL backend.
+- A published reference for the Route B (NACA 2412) solution, and validating the WSL backend.
 
 ## How to cite
 
