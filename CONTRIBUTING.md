@@ -11,7 +11,7 @@ geomcap uses [uv](https://docs.astral.sh/uv/) with a committed lockfile and Pyth
 ```bash
 git clone https://github.com/phylas-integrity/geomcap
 cd geomcap
-uv sync --locked            # creates .venv (Python 3.12) with the dev group: pytest, pytest-xdist, ruff
+uv sync --locked            # creates .venv (Python 3.12) with the dev group: pytest, pytest-xdist, pytest-cov, ruff
 uv sync --locked --group examples   # optional: adds matplotlib for examples/run_uq.py
 uv run pytest tests/contract -q
 ```
@@ -48,6 +48,11 @@ must guard its entry point with `if __name__ == "__main__":`.
 | `uv run pytest tests/contract -q` | the frozen contract: protocol conformance, pack/unpack, import isolation |
 | `uv run pytest -m "not openfoam and not slow"` | a quicker local loop |
 | `uv run pytest -rA` | the full suite, including `openfoam` tests (see below) |
+
+CI measures line coverage of the `geomcap` package with pytest-cov and shows the total and a
+per-file table in each run's job summary (no external coverage service). Locally:
+`uv run pytest -m "not openfoam" -n 2 --cov --cov-report=term`. Code that runs in child
+processes (the Gmsh worker, UQ realisation workers) is not measured.
 
 Markers (registered in `pyproject.toml`, `--strict-markers` is on):
 

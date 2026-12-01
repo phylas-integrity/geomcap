@@ -49,7 +49,7 @@ Issues = "https://github.com/phylas-integrity/geomcap/issues"
 Changelog = "https://github.com/phylas-integrity/geomcap/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
+dev = ["pytest==9.2.0", "pytest-xdist==3.8.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.17.6"]
 # examples/run_uq.py plots with matplotlib; pinned here at the version already locked as a
 # transitive dependency of pyvista/vtk (REPORT deviation 11; continue.md C-005).
 # Install with `uv sync --group examples`.
@@ -76,6 +76,12 @@ markers = [
     "openfoam: needs a working OpenFOAM runner backend (skipped when none is available)",
     "slow: long-running test (minutes)",
 ]
+
+[tool.coverage.run]
+# `pytest --cov` measures the geomcap package in the pytest processes (xdist workers
+# included). Code run in child processes (the Gmsh worker, UQ realisation workers) is not
+# measured, so their modules read lower than they are exercised.
+source = ["geomcap"]
 
 [tool.ruff]
 line-length = 100
