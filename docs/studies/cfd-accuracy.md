@@ -37,7 +37,11 @@ level 3. Source: `runs/studies/cfd/refinement.json`.
 
 Reference (Schäfer and Turek 1996): C_D = 5.5795 (band [5.57, 5.59]), C_L = 0.0106. GCI
 after Roache with safety factor Fs = 1.25; "asymptotic ratio" is
-GCI_medium / (2^p GCI_fine), which is 1 in the asymptotic range.
+GCI_medium / (2^p GCI_fine). With three grids and p taken from the same triplet this ratio
+equals C_D,fine / C_D,medium by construction, so its value near 1 is not evidence of
+asymptotic behaviour; the change of p between triplets is. Wall times are shared-machine
+times under concurrent load; the level-3 wall time also includes a host hibernation of
+about 10.8 h. Use the solver CPU column for cost.
 
 - Levels 0-2 reproduce the v0.1.0 gate values exactly (5.595243 / 5.588796 / 5.584499).
 - Level 3 gives C_D = 5.582079, 0.00258 (0.046%) above the reference. The observed order
@@ -180,9 +184,47 @@ CylinderChannel fluid. The meshes of the L3 quality gate that showed slivers, pl
 fluid at h = w/2 = 0.005 m, were re-meshed with the opt-in Gmsh optimiser keys. SJ is the
 same metric as `volume.mesh_quality`. Source: `runs/studies/cfd/slivers.json`.
 
-@@SLIVERS@@
+| Mesh | h (m) | Variant | Tets | Min SJ | p1 SJ | Median SJ | SJ < 1e-3 | Wall (s) |
+|---|---|---|---|---|---|---|---|---|
+| cylinder_channel fluid | 0.04 | default | 4182 | 4.65e-05 | 0.187 | 0.289 | 2 | 23 |
+| cylinder_channel fluid | 0.04 | netgen | 5192 | 2.69e-02 | 0.157 | 0.284 | 0 | 9 |
+| cylinder_channel fluid | 0.04 | netgen_thr06 | 5207 | 1.25e-01 | 0.158 | 0.284 | 0 | 22 |
+| cylinder_channel fluid | 0.04 | thr06 | 4175 | 4.65e-05 | 0.192 | 0.289 | 1 | 9 |
+| cylinder_channel fluid | 0.02 | default | 17192 | 2.11e-01 | 0.282 | 0.515 | 0 | 17 |
+| cylinder_channel fluid | 0.02 | netgen | 18652 | 1.86e-01 | 0.283 | 0.513 | 0 | 26 |
+| cylinder_channel fluid | 0.02 | netgen_thr06 | 18695 | 1.83e-01 | 0.286 | 0.512 | 0 | 59 |
+| cylinder_channel fluid | 0.02 | thr06 | 17256 | 2.22e-01 | 0.261 | 0.508 | 0 | 20 |
+| cylinder_channel fluid | 0.01 | default | 65671 | 6.27e-04 | 0.313 | 0.612 | 3 | 41 |
+| cylinder_channel fluid | 0.01 | netgen | 69029 | 9.96e-02 | 0.403 | 0.612 | 0 | 342 |
+| cylinder_channel fluid | 0.01 | netgen_thr06 | 68832 | 7.39e-02 | 0.405 | 0.612 | 0 | 186 |
+| cylinder_channel fluid | 0.01 | thr06 | 65228 | 6.27e-04 | 0.400 | 0.612 | 3 | 92 |
+| cylinder_channel fluid | 0.005 | default | 405625 | 1.76e-01 | 0.423 | 0.679 | 0 | 440 |
+| cylinder_channel fluid | 0.005 | netgen | 406876 | 2.64e-01 | 0.494 | 0.684 | 0 | 913 |
+| cylinder_channel fluid | 0.005 | netgen_thr06 | 406829 | 2.86e-01 | 0.498 | 0.684 | 0 | 2060 |
+| cylinder_channel fluid | 0.005 | thr06 | 403099 | 1.76e-01 | 0.497 | 0.680 | 0 | 604 |
+| naca4 solid | 0.01 | default | 14397 | 6.44e-05 | 0.217 | 0.466 | 3 | 15 |
+| naca4 solid | 0.01 | netgen | 15779 | 7.50e-04 | 0.254 | 0.503 | 2 | 58 |
+| naca4 solid | 0.01 | netgen_thr06 | 15718 | 1.20e-03 | 0.249 | 0.500 | 0 | 50 |
+| naca4 solid | 0.01 | thr06 | 14252 | 2.51e-04 | 0.229 | 0.467 | 2 | 46 |
 
-@@SLIVERTEXT@@
+SJ < 1e-3 counts the sliver tets. Findings:
+
+- **h ≤ w/2 removes the slivers.** At h = 0.005 m = w/2 the default Gmsh settings give a
+  minimum SJ of 0.176 with no tet below 1e-3, but 405625 tets (6.2 times the 65671 at
+  h = 0.01).
+- **`optimize_netgen=1` raises the minimum by orders of magnitude where slivers occur:**
+  4.65e-5 → 0.0269 at h = 0.04 and 6.27e-4 → 0.0996 at h = 0.01 on the fluid, and
+  6.44e-5 → 7.50e-4 on the Naca4 solid. It adds 0.3-24% more tets and meshes up to
+  8 times slower (342 s instead of 41 s at h = 0.01; 913 s instead of 440 s at h = 0.005). At h = 0.02, which has no slivers, it lowers
+  the minimum slightly (0.211 → 0.186). With `optimize_threshold=0.6` in addition the
+  minimum rises further at h = 0.04 (0.125) and on the Naca4 solid (1.20e-3, no tet below
+  1e-3).
+- **`optimize_threshold=0.6` alone does not touch the slivers** (minimum unchanged at
+  4.65e-5 and 6.27e-4); it raises p1 only.
+- **Defaults unchanged** (CFD-010). The v0.1.0 quality gate (no inverted tet, minimum SJ
+  reported) already passes. Netgen changes the tet counts that the L3 volume-convergence
+  gate and the pipeline numbers are based on, and it does not clear every sliver on the
+  Naca4 solid. The keys are opt-in: `volume_mesh(step, h, optimize_netgen=1)`.
 
 ![SJ histograms](../assets/img/study_cfd_slivers.png)
 
