@@ -69,5 +69,6 @@ jobs:
           path: |
             runs/openfoam-junit.xml
             runs/logs/
+            runs/test/**/log.*
           if-no-files-found: warn
           retention-days: 14
