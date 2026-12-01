@@ -36,4 +36,17 @@ jobs:
       - name: Lint
         run: uv run ruff check geomcap tests tools examples
       - name: Tests (no OpenFOAM)
-        run: uv run pytest -m "not openfoam" -n 2 -rA
+        run: uv run pytest -m "not openfoam" -n 2 -rA --cov --cov-report=term --cov-report=markdown:runs/coverage.md
+      - name: Coverage summary
+        if: always() && hashFiles('runs/coverage.md') != ''
+        shell: bash
+        run: |
+          {
+            echo "### Line coverage of geomcap, ${{ matrix.os }}, no OpenFOAM: $(uv run coverage report --format=total) %"
+            echo
+            echo "<details><summary>Per file</summary>"
+            echo
+            cat runs/coverage.md
+            echo
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
