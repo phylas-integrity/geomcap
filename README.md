@@ -377,6 +377,18 @@ upstream licence text).
 
 REPORT §4 and §5 list every deviation and untested hypothesis.
 
+## Status
+
+Status as of 2026-12-15 (release v0.2.0, 2026-12-01).
+
+| Area | State |
+|---|---|
+| Exact geometry, SDF, meshing, UQ, GLB export | Released in 0.2.0; covered by the non-OpenFOAM CI suite |
+| OpenFOAM Route A (O-grid) on the DFG 2D-1 benchmark | Validated; scheduled `openfoam` workflow last passed 2026-12-14 |
+| OpenFOAM Route B (snappyHexMesh), NACA 2412 | Solved; no published reference to compare against yet |
+| WSL runner backend | Implemented, not yet validated |
+| Free-form deformation, structural adapter | Planned (see Roadmap) |
+
 ## Roadmap
 
 From REPORT §7 (next-step hooks):

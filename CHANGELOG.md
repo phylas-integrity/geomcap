@@ -7,6 +7,11 @@ change public interfaces.
 
 ## [Unreleased]
 
+### Added
+
+- Social-preview image (`docs/assets/img/social-preview.png`, built by `scripts/make_social_preview.py`) and a dated
+  status table in the README.
+
 ## [0.2.0] - 2026-12-01
 
 No v0.1.0 default, gate or tolerance changed.
