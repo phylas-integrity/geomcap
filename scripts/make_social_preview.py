@@ -14,7 +14,10 @@ W, H = 1280, 640
 
 
 def font(size, bold=False):
-    for n in ["DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", "arialbd.ttf" if bold else "arial.ttf"]:
+    names = ["DejaVuSans.ttf", "arial.ttf"]
+    if bold:
+        names = ["DejaVuSans-Bold.ttf", "arialbd.ttf"]
+    for n in names:
         try:
             return ImageFont.truetype(n, size)
         except OSError:
