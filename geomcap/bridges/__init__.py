@@ -1,1 +1,1 @@
-"""Array contracts for external solvers (owner: L6). No solver imports."""
+"""Array contracts for external solvers. No solver imports."""

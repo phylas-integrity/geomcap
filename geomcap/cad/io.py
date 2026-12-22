@@ -1,4 +1,4 @@
-"""STEP / BREP / STL export and STEP / IGES / BREP import through OCP (owner: L1).
+"""STEP / BREP / STL export and STEP / IGES / BREP import through OCP.
 
 "One reader or writer per process" is implemented as: every call constructs a fresh OCP
 reader/writer object; no module-level reader/writer state.

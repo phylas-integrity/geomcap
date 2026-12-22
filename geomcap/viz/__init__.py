@@ -1,1 +1,1 @@
-"""GLB export (owner: L6)."""
+"""GLB export."""

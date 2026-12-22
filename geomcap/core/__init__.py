@@ -1,4 +1,4 @@
-"""Frozen contract types (architect-owned; lanes may not edit ``geomcap/core``).
+"""Frozen contract types.
 
 Re-exports the public names of ``types``, ``params``, ``mesh`` and ``geometry``.
 """

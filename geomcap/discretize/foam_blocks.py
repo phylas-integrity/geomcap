@@ -1,4 +1,4 @@
-"""Route A: parametric structured O-grid for ``CylinderChannel`` (owner: L4).
+"""Route A: parametric structured O-grid for ``CylinderChannel``.
 
 Topology (identical for every theta inside the ``CylinderChannel`` bounds; only vertex
 positions move, smoothly in theta):

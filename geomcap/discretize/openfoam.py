@@ -1,4 +1,4 @@
-"""OpenFOAM case writing and running (owner: L4).
+"""OpenFOAM case writing and running.
 
 The ONLY module (with L4's ``discretize/foam_*.py`` helpers) allowed to import foamlib or
 classy_blocks. All solver execution goes through a ``Runner`` (spec Part B section 4).

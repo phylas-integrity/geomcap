@@ -1,4 +1,4 @@
-"""L3 helpers shared by surface.py and volume.py (owner: L3). Never imports gmsh.
+"""L3 helpers shared by surface.py and volume.py. Never imports gmsh.
 
 * ``run_worker``: one Gmsh job in a fresh subprocess ``[sys.executable, "-m",
   "geomcap.discretize.gmsh_worker", "--job", job.json]``, files only.

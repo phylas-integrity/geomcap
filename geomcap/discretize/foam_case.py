@@ -1,4 +1,4 @@
-"""OpenFOAM case dictionaries written with foamlib (owner: L4).
+"""OpenFOAM case dictionaries written with foamlib.
 
 Steady, laminar, incompressible: ``simpleFoam`` with ``simulationType laminar`` on the
 openfoam.com flavour (v2512 verified). Every file is written with LF line endings

@@ -1,4 +1,4 @@
-"""Scrambled Sobol sampling, the realisation driver and the solve stage (owner: L5).
+"""Scrambled Sobol sampling, the realisation driver and the solve stage.
 
 FROZEN signatures:
 

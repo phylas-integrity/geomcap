@@ -1,4 +1,4 @@
-"""Gmsh subprocess worker (owner: L3). The ONLY module allowed to ``import gmsh``.
+"""Gmsh subprocess worker. The ONLY module allowed to ``import gmsh``.
 
 Invocation (from surface.py / volume.py, never in-process):
 

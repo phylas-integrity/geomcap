@@ -1,4 +1,4 @@
-"""build123d model functions ``theta -> solid`` (owner: L1).
+"""build123d model functions ``theta -> solid``.
 
 FROZEN signatures (theta is a 1D float64 array ordered by the shape's ParamSpace;
 ``w`` is the extrusion thickness, z in [0, w]):

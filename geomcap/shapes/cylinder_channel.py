@@ -1,4 +1,4 @@
-"""DFG 2D-1 benchmark (Schaefer & Turek): cylinder in a channel (architect-owned).
+"""DFG 2D-1 benchmark (Schaefer & Turek): cylinder in a channel.
 
 Geometry: channel ``[0, L] x [0, H] = [0, 2.2] x [0, 0.41]``, extruded ``z in [0, w]``.
 ``theta = (cx, cy, r)`` (metres), nominal ``(0.2, 0.2, 0.05)``.

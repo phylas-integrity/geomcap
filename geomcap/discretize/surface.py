@@ -1,4 +1,4 @@
-"""Surface triangulation via the Gmsh worker, plus checks (owner: L3).
+"""Surface triangulation via the Gmsh worker, plus checks.
 
 FROZEN signatures:
 

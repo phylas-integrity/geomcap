@@ -1,4 +1,4 @@
-"""Pure-JAX signed distance primitives (owner: L2 from Phase 1; seeded by the architect).
+"""Pure-JAX signed distance primitives.
 
 Allowed imports in ``geomcap/diff/**``: jax, numpy, the standard library, geomcap.diff
 (and the root ``geomcap`` package for x64). Enforced by tests/contract/test_import_isolation.

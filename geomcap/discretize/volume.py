@@ -1,4 +1,4 @@
-"""Volume meshing via the Gmsh worker with pytetwild fallback (owner: L3).
+"""Volume meshing via the Gmsh worker with pytetwild fallback.
 
 FROZEN signatures:
 

@@ -1,4 +1,4 @@
-"""Reference shapes (architect-owned). Importable without OCP/gmsh/foamlib."""
+"""Reference shapes. Importable without OCP/gmsh/foamlib."""
 
 from geomcap.shapes.cylinder_channel import CylinderChannel
 from geomcap.shapes.naca4 import Naca4, naca4_points

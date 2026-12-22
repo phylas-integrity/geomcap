@@ -1,4 +1,4 @@
-"""OpenFOAM execution backends (owner: L4).
+"""OpenFOAM execution backends.
 
 One runner interface (``Runner`` protocol, CONTRACT §5.4) with interchangeable backends,
 tried in the order of spec Part B §4:

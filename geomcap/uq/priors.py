@@ -1,4 +1,4 @@
-"""Priors on a ParamSpace from explicit tolerances (owner: L5).
+"""Priors on a ParamSpace from explicit tolerances.
 
 FROZEN signatures:
 

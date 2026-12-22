@@ -1,4 +1,4 @@
-"""Smoothed solid indicator (owner: L2).
+"""Smoothed solid indicator.
 
 Pure JAX/NumPy only (see geomcap/diff/sdf.py header).
 

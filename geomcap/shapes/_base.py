@@ -1,4 +1,4 @@
-"""Shared delegation of the heavy ``Geometry`` methods to lane modules (architect-owned).
+"""Shared delegation of the heavy ``Geometry`` methods to lane modules.
 
 Every lane import here is LAZY (inside the method) so that ``geomcap.shapes`` imports
 without OCP, build123d, gmsh or foamlib. The target functions and their signatures are

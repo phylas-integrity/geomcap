@@ -1,4 +1,4 @@
-"""ShapeFix + sewing on import, with a report (owner: L1).
+"""ShapeFix + sewing on import, with a report.
 
 FROZEN signatures:
 

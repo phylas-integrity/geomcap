@@ -1,4 +1,4 @@
-"""Parsers for OpenFOAM logs and outputs, and polyMesh face centres (owner: L4).
+"""Parsers for OpenFOAM logs and outputs, and polyMesh face centres.
 
 Pure Python/numpy (plus foamlib for polyMesh files), so they are testable without a solver.
 """

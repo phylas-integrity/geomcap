@@ -1,4 +1,4 @@
-"""Boundary (shape) velocity, two routes that must agree (owner: L2).
+"""Boundary (shape) velocity, two routes that must agree.
 
 Pure JAX/NumPy only (see geomcap/diff/sdf.py header).
 

@@ -1,4 +1,4 @@
-"""Route B: blockMesh + snappyHexMesh around an STL (``Naca4``), extruded to 2D (owner: L4).
+"""Route B: blockMesh + snappyHexMesh around an STL (``Naca4``), extruded to 2D.
 
 Layout of a route-B case directory::
 

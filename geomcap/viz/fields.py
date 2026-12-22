@@ -1,4 +1,4 @@
-"""Patch surfaces and face-to-vertex field transfer for GLB export (owner: L6).
+"""Patch surfaces and face-to-vertex field transfer for GLB export.
 
 Pure NumPy: no foamlib/OpenFOAM import (only discretize/openfoam.py and foam_*.py may
 import foamlib). Callers read a solver's patch (points, face connectivity, face values)

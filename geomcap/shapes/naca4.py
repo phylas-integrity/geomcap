@@ -1,4 +1,4 @@
-"""NACA 4-digit airfoil, unit chord, closed trailing edge (architect-owned).
+"""NACA 4-digit airfoil, unit chord, closed trailing edge.
 
 ``theta = (m, p, t, alpha)``: max camber ``m`` (fraction of chord), camber position ``p``
 (fraction of chord), thickness ``t`` (fraction of chord), angle of attack ``alpha`` in

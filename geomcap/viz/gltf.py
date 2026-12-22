@@ -1,4 +1,4 @@
-"""GLB export of a surface Mesh with per-vertex scalar fields (owner: L6).
+"""GLB export of a surface Mesh with per-vertex scalar fields.
 
 FROZEN signatures (docs/CONTRACT.md §5.6):
 

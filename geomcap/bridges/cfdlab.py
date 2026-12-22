@@ -1,4 +1,4 @@
-"""Array contract a JAX solver will consume (owner: L6).
+"""Array contract a JAX solver will consume.
 
 Must NOT import, vendor or read ``cfdlab`` or ``uq-twin-lab``, and imports no solver,
 OCP, gmsh or foamlib. Uses only JAX/NumPy, ``geomcap.diff`` and the JAX parts of

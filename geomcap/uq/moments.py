@@ -1,4 +1,4 @@
-"""Monte Carlo moments and the first-order (delta-method) estimate (owner: L5).
+"""Monte Carlo moments and the first-order (delta-method) estimate.
 
 FROZEN signatures:
 
