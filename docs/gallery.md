@@ -180,3 +180,29 @@ Rendered off-screen with PyVista/VTK (`uv run python scripts/visuals3d/make_all.
 ![Geometric spread of the 64 UQ realisations](assets/img/3d_uq_overlay.png)
 
 *The 64 UQ realisation cylinders, stacked along z in id order, with deviations from the nominal theta drawn x12 and radius in colour. Source: `runs/uq/materialise_summary.json`.*
+
+## Computed from the API alone
+
+These three figures need no solver output. `scripts/docs/make_docs_figures.py` computes every
+plotted value from geomcap calls with fixed seeds and writes the numbers next to the images in
+`docs/assets/data/tutorial_figures.json`.
+
+![Mask area error against grid spacing for the nominal cylinder](assets/figures/tutorial_mask_convergence.png)
+
+*Mask area error of the nominal cylinder (cx, cy, r) = (0.2, 0.2, 0.05) m on uniform grids of
+20 to 328 cells across the 0.41 m channel, eps = 1.5 h. The dashed line has slope 2. Source:
+`mask_convergence` in `scripts/docs/make_docs_figures.py`; [tutorial 1](tutorial/01-parameters-to-mask.md).*
+
+![Error of the boundary-integral shape gradient against the number of boundary points](assets/figures/tutorial_gradient_check.png)
+
+*Error of `shape_gradient(g = 1)` for dA/dr of the nominal cylinder against the exact 2 pi r, for
+8 to 2048 boundary points. The error is that of the chord polygon and falls with slope -2.
+Source: `gradient_check` in the same script; [tutorial 2](tutorial/02-shape-derivatives.md).*
+
+![RMS error of the sample mean for Sobol and independent samples](assets/figures/tutorial_qmc_vs_mc.png)
+
+*RMS error of the sample mean of pi r^2 under the default cylinder prior (truncated normals,
+r ~ N(0.05, 0.0005^2) truncated at 4 sigma) for N = 16 to 1024, over 20 seeds each, scrambled Sobol
+against independent uniform draws mapped through the same inverse CDF. The exact mean is by
+quadrature of the truncated density. Source: `qmc_vs_mc` in the same script;
+[tutorial 3](tutorial/03-shape-uncertainty.md).*
