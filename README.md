@@ -1,9 +1,21 @@
 # geomcap
 
+**Parametric CAD to analysis-ready geometry, with shape-parameter uncertainty.**
+geomcap takes a vector of shape parameters θ and produces everything a simulation needs
+from it: an exact B-rep (STEP, STL), a differentiable signed distance function, solid mask
+and boundary velocity in pure JAX, tagged surface and volume meshes, a ready-to-run OpenFOAM
+case with force coefficients, Monte Carlo and first-order uncertainty estimates over
+manufacturing tolerances, and GLB files with per-vertex fields for viewing. It is validated
+end to end against the DFG 2D-1 cylinder benchmark, and every gate is an ordinary test.
+The mathematics behind each stage is written up in the
+[theory book](https://phylas-integrity.github.io/geomcap/theory/).
+
 [![CI](https://github.com/phylas-integrity/geomcap/actions/workflows/ci.yml/badge.svg)](https://github.com/phylas-integrity/geomcap/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![Docs](https://img.shields.io/badge/docs-site-blue.svg)](https://phylas-integrity.github.io/geomcap/)
+
+**Documentation:** [phylas-integrity.github.io/geomcap](https://phylas-integrity.github.io/geomcap/) · [tutorials](https://phylas-integrity.github.io/geomcap/tutorial/) · [API reference](https://phylas-integrity.github.io/geomcap/api/) · [theory book](https://phylas-integrity.github.io/geomcap/theory/) · [gallery](https://phylas-integrity.github.io/geomcap/gallery/) · [FAQ](https://phylas-integrity.github.io/geomcap/faq/)
 
 <p align="center">
   <img src="docs/assets/img/pipeline.svg" alt="geomcap pipeline: shape parameters θ to an exact B-rep (STEP, STL), Gmsh meshes with tagged patches, OpenFOAM Route A (O-grid from θ) and Route B (snappyHexMesh from STL), 64-sample shape UQ and GLB output; a differentiable SDF, mask and boundary velocity in JAX feed external JAX solvers through bridges/cfdlab.py" width="900">
@@ -14,16 +26,6 @@
 </p>
 
 <p align="center"><sub>Radius r swept over 49–51 mm. φ and χ are recomputed every frame with <code>geomcap.bridges.cfdlab</code>. The dots are the 9 converged OpenFOAM solves (Route A level 1); the moving marker is interpolated along their quadratic fit, not solved per frame. Data: <code>runs/logs/l4/test_cd_smoothness_in_radius.json</code>.</sub></p>
-
-**Parametric CAD to analysis-ready geometry, with shape-parameter uncertainty.**
-geomcap takes a vector of shape parameters θ and produces everything a simulation needs
-from it: an exact B-rep (STEP, STL), a differentiable signed distance function, solid mask
-and boundary velocity in pure JAX, tagged surface and volume meshes, a ready-to-run OpenFOAM
-case with force coefficients, Monte Carlo and first-order uncertainty estimates over
-manufacturing tolerances, and GLB files with per-vertex fields for viewing. It is validated
-end to end against the DFG 2D-1 cylinder benchmark, and every gate is an ordinary test.
-The mathematics behind each stage is written up in the
-[theory book](https://phylas-integrity.github.io/geomcap/theory/).
 
 ## Features
 
@@ -45,6 +47,17 @@ The mathematics behind each stage is written up in the
   three.js viewer with no build step.
 - **Solver bridge.** Plain-array functions for JAX solvers (`mask`, `sdf_on_grid`,
   `boundary_velocity`, `shape_gradient`) with no solver, CAD or meshing import.
+
+## Learn
+
+| You want to | Go to |
+|---|---|
+| Run something in five minutes with no solver | [Tutorials](https://phylas-integrity.github.io/geomcap/tutorial/): four executed walk-throughs on a laptop CPU |
+| Understand the equations | [Theory in brief](https://phylas-integrity.github.io/geomcap/theory/) and the [theory book](https://phylas-integrity.github.io/geomcap/theory/) (executed notebooks, proofs, exercises) |
+| Look up a function | [API reference](https://phylas-integrity.github.io/geomcap/api/): every public module, function and class |
+| Do a specific job | [How-to guides](https://phylas-integrity.github.io/geomcap/howto/), [FAQ](https://phylas-integrity.github.io/geomcap/faq/), [glossary](https://phylas-integrity.github.io/geomcap/glossary/) |
+| Plug it into a JAX solver | [Bridge API](https://phylas-integrity.github.io/geomcap/bridge-api/) |
+| Know what is and is not validated | [Validation](https://phylas-integrity.github.io/geomcap/validation/) and [limitations](https://phylas-integrity.github.io/geomcap/limitations/) |
 
 ## Install
 
@@ -142,7 +155,7 @@ In a real solver, `g` is the shape-derivative density of your objective sampled 
 
 ## Validated results
 
-All numbers below are copied from [REPORT.md](REPORT.md) (§1 and §3), which cites the log
+All numbers below are copied from [REPORT.md](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) (§1 and §3), which cites the log
 file each one was read from. They were produced with OpenFOAM v2512 (openfoam.com) in Docker
 and independently re-derived from the logs in a clean clone (REPORT §6: 232 tests passed,
 0 failed, 0 skipped, at the independent verification). CI currently runs 245 non-OpenFOAM
@@ -307,28 +320,33 @@ opt-in Netgen optimiser raises the minimum from 4.65e-5 to 0.0269 at h = 0.04.
 `space.pack({...})` and `space.unpack(theta)` convert between a dict and θ. Full details:
 [docs/conventions.md](docs/conventions.md).
 
-## Project layout
+## Package layout
+
+| Subpackage | Role | Heavy dependencies |
+|---|---|---|
+| `geomcap.core` | `Param`, `ParamSpace`, the `Geometry` protocol, `Mesh`, `PatchRule`, constants | none |
+| `geomcap.shapes` | `CylinderChannel` (DFG 2D-1) and `Naca4` | none to import; CAD and meshing are loaded lazily |
+| `geomcap.cad` | exact B-rep build, STEP, BREP, STL and IGES I/O, healing | build123d, OCP |
+| `geomcap.diff` | SDFs, smooth booleans, the mask, boundary velocity | JAX only |
+| `geomcap.discretize` | Gmsh worker, surface and volume meshes, OpenFOAM cases and runners | Gmsh (subprocess), foamlib, classy_blocks, pytetwild |
+| `geomcap.uq` | priors, Sobol sampling, the realisation driver, Monte Carlo and first-order moments | NumPy, SciPy |
+| `geomcap.viz` | GLB export with float64-accurate per-vertex fields | NumPy |
+| `geomcap.bridges` | `cfdlab.py`: plain-array interface for JAX solvers | JAX only |
+
+Every public function and class has a docstring, and the [API reference](https://phylas-integrity.github.io/geomcap/api/)
+is generated from them.
+
+Repository map:
 
 ```
-geomcap/
-  core/         contract: Param, ParamSpace, Geometry protocol, Mesh, constants
-  shapes/       CylinderChannel (DFG 2D-1), Naca4
-  cad/          exact B-rep build, STEP/BREP/STL/IGES I/O, healing   (build123d, OCP)
-  diff/         SDFs, indicator, boundary velocity                    (pure JAX)
-  discretize/   Gmsh worker, surface/volume meshes, OpenFOAM cases and runners
-  uq/           priors, Sobol sampling, realisation driver, moments
-  viz/          GLB export with per-vertex fields
-  bridges/      cfdlab.py: array contract for JAX solvers
-tests/          contract/ plus one directory per subpackage (acceptance gates and unit tests)
+geomcap/        the package above
+tests/          contract/, one directory per subpackage, and docs/ (acceptance gates and unit tests)
 examples/       run_pipeline.py, run_uq.py, viewer.html, vendor/ (three.js r170)
+book/           the theory book (Jupyter Book), notebooks committed with outputs
+docs/           site pages: tutorials, theory, how-to, API reference, gallery, demos, studies
+scripts/        figures/, visuals2d/, visuals3d/, studies/, docs/: regenerate media and docs
 tools/          gen_licenses.py
-docs/           architecture, conventions, bridge API, OpenFOAM backend, validation,
-                CONTRACT.md, decisions/; docs-site pages, demos/ and assets/ (figures,
-                README images, GLB models)
-scripts/        figures/, visuals2d/, visuals3d/: regenerate the site and README media
-mkdocs.yml      docs site (MkDocs Material), deployed to GitHub Pages
-REPORT.md       validation report for 0.1.0
-DECISIONS.md    every judgement call and deviation, with reason and evidence
+mkdocs.yml      docs site (MkDocs Material), deployed to GitHub Pages with the book at /theory/
 ```
 
 More: [architecture](docs/architecture.md) · [validation](docs/validation.md) ·
@@ -354,6 +372,21 @@ details, and [LICENSES.md](LICENSES.md) lists every Python dependency's declared
 generated from installed metadata (rows marked VERIFY have not been checked against the
 upstream licence text).
 
+## How it is verified
+
+- **Every acceptance gate is an ordinary test.** Tolerances are fixed in the test, and a test
+  that fails stays failing: the rules in [CONTRIBUTING.md](CONTRIBUTING.md) forbid loosening
+  a tolerance, skipping or mocking a gate.
+- **Independent routes must agree.** Boundary velocity is computed explicitly and implicitly,
+  mask gradients are checked against central differences, the SDF against the OCCT
+  tessellation, and the B-rep volume against closed forms.
+- **Numbers carry their source.** Gate results are written as JSON by the tests, and the
+  figures and tables cite the file they came from. The tutorials print their numbers from code
+  that CI runs.
+- **CI.** Lint and the non-OpenFOAM suite run on Ubuntu and Windows; a weekly workflow runs the
+  OpenFOAM suite; the docs workflow builds the site and the theory book with warnings as errors.
+- **Reference.** The solver chain is checked against the published DFG 2D-1 drag and lift.
+
 ## Limitations
 
 - Two reference shapes only (`CylinderChannel`, `Naca4`), both 2D extrusions.
@@ -375,7 +408,8 @@ upstream licence text).
 - `examples/viewer.html` has been checked statically only, not in a browser. The docs-site
   3D demo viewer has been rendered in headless Chrome.
 
-REPORT §4 and §5 list every deviation and untested hypothesis.
+The [limitations page](https://phylas-integrity.github.io/geomcap/limitations/) repeats these with detail; the
+0.2.0 validation report in the git history lists every deviation and untested hypothesis.
 
 ## Status
 
@@ -391,7 +425,7 @@ Status as of 2026-12-15 (release v0.2.0, 2026-12-01).
 
 ## Roadmap
 
-From REPORT §7 (next-step hooks):
+Next-step hooks:
 
 - **Free-form deformation.** A `ParamSpace` of lattice control-point displacements; a shape
   whose `sdf` and `boundary_points` are JAX functions of them (for example FFD of the NACA

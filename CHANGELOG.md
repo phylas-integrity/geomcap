@@ -11,6 +11,27 @@ change public interfaces.
 
 - Social-preview image (`docs/assets/img/social-preview.png`, built by `scripts/make_social_preview.py`) and a dated
   status table in the README.
+- **Docs site**: four executed tutorials (`docs/tutorial/`), theory in brief with references,
+  how-to guides, FAQ, glossary, limitations, changelog page, and an API reference for every
+  public module generated from the source (`scripts/docs/gen_api.py`, checked by a test).
+  Three figures computed from the API alone (`scripts/docs/make_docs_figures.py`) in the gallery.
+- Docstrings for every public function, class and method (97 added).
+- `tests/docs/`: API reference freshness, docstring coverage, tutorial execution, figure data,
+  and repository hygiene checks.
+- README: documentation links near the top, a learning table, a package layout table and a
+  "How it is verified" section.
+
+### Changed
+
+- `DECISIONS.md`, `REPORT.md` and `docs/decisions/` are removed from the current tree. They
+  remain in the git history (see tag `v0.2.0`); links point at commit `070f4eb`.
+  `CONTRIBUTING.md` now asks for decisions in the pull request description.
+- Module docstrings no longer name build lanes.
+
+### Fixed
+
+- Lint: `scripts/make_social_preview.py` exceeded the line length, which turned the `ci`
+  workflow red on main.
 
 ## [0.2.0] - 2026-12-01
 
@@ -52,7 +73,7 @@ No v0.1.0 default, gate or tolerance changed.
   `LICENSES.md` regenerated.
 - pytest-xdist distributes by file (`--dist loadfile` in the default options), so tests
   that share a module fixture over fixed case directories run in one worker
-  (`docs/decisions/hygiene.md` H-003).
+  ([`docs/decisions/hygiene.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/hygiene.md) H-003).
 - `scripts/` is linted in CI. Mermaid 11.17.2 is vendored for the docs site (no CDN).
   `hatchling` is pinned in `build-system`. GitHub Actions: checkout v7, setup-uv v7,
   upload-artifact v7, download-artifact v8.
@@ -120,9 +141,9 @@ First public release.
   use separate working directories under `runs/test/l5/` and can run concurrently; the
   OpenFOAM image is pinned by digest (`opencfd/openfoam-default:2512@sha256:33fb575a...`);
   combined parallelism is capped by `GEOMCAP_MAX_WORKERS` (`geomcap.parallel`); matplotlib
-  is pinned in the `examples` dependency group. See `docs/decisions/continue.md`.
+  is pinned in the `examples` dependency group. See [`docs/decisions/continue.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/continue.md).
 - **Validation**: acceptance tests for every gate in `docs/validation.md`; results in
-  `REPORT.md`. CI runs lint and the non-OpenFOAM suite on Ubuntu and Windows.
+  [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md). CI runs lint and the non-OpenFOAM suite on Ubuntu and Windows.
 
 - **Documentation site**: https://phylas-integrity.github.io/geomcap/ (MkDocs Material),
   with a figure gallery and interactive 2D SDF and 3D GLB demos.
@@ -137,7 +158,7 @@ First public release.
 
 - Route B (snappyHexMesh) is meshed and passes `checkMesh` but is not solved.
 - The openfoam.org dictionary variants have never been run against an openfoam.org install.
-- See `REPORT.md` §4 and §5 for the full list of deviations and untested hypotheses.
+- See [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §4 and §5 for the full list of deviations and untested hypotheses.
 
 [Unreleased]: https://github.com/phylas-integrity/geomcap/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/phylas-integrity/geomcap/compare/v0.1.0...v0.2.0
