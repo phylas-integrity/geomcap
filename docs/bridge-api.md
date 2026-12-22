@@ -120,4 +120,4 @@ n = 2000).
 - It does not mesh, solve, or write files.
 - It does not know about OpenFOAM. For mesh-based solvers use the meshes and cases from
   `geomcap.discretize`.
-- Free-form deformation is not available yet; see `REPORT.md` §7 for what it would need.
+- Free-form deformation is not available yet; see [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §7 for what it would need.

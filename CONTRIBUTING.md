@@ -26,7 +26,7 @@ uvx pre-commit run --all-files     # run every hook by hand
 
 `ruff format` is not applied to the codebase yet, so its hook only runs on request:
 `uvx pre-commit run ruff-format --hook-stage manual --files <paths>`
-(`docs/decisions/hygiene.md`, H-002).
+([`docs/decisions/hygiene.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/hygiene.md), H-002).
 
 `uv sync --locked` fails if `pyproject.toml` and `uv.lock` disagree; that is deliberate.
 Every dependency is pinned with `==`. If you need a new dependency or a version change:
@@ -34,7 +34,7 @@ Every dependency is pinned with `==`. If you need a new dependency or a version 
 1. edit `pyproject.toml`, run `uv lock`, and check `uv lock --check`;
 2. regenerate the licence table with `uv run python tools/gen_licenses.py` and review any new
    VERIFY rows in `LICENSES.md`;
-3. record the reason in `DECISIONS.md`.
+3. record the reason in the pull request and in `CHANGELOG.md`.
 
 geomcap is developed and tested on Linux and natively on Windows (no WSL needed for the
 Python parts). On Windows, multiprocessing uses spawn, so every script that starts workers
@@ -104,12 +104,12 @@ These rules are not negotiable. A PR that breaks one will not be merged.
 1. **Never weaken a gate.** Do not loosen a tolerance, delete, skip, xfail or mock an
    acceptance test to make it pass. If a test fails, find the cause. If you believe a
    tolerance is genuinely wrong, leave the test failing and make the case with numbers in
-   the PR and in `DECISIONS.md`. The gates and their tolerances are listed in
+   the PR. The gates and their tolerances are listed in
    `docs/validation.md`.
 2. **Record decisions.** Every judgement call or deviation from `docs/validation.md` or
-   `docs/CONTRACT.md` gets an entry in `DECISIONS.md`: a heading `## D-NNN <title>`, then
-   **Decision**, **Reason**, **Evidence** (paths and numbers) and **Owner**. Do not rewrite
-   other entries; add a new one that supersedes them.
+   `docs/CONTRACT.md` is written down in the pull request description (the decision, the
+   reason, the evidence as paths and numbers) and, if it changes behaviour, in
+   `CHANGELOG.md`. Earlier decision records are in the git history at tag `v0.2.0`.
 3. **No unchecked explanations.** Do not state a mechanism you have not tested against data.
    Unverified ideas go under a heading "Hypotheses, untested".
 4. **Absolute magnitudes.** Report absolute values next to any ratio or percentage.

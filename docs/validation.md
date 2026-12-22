@@ -2,8 +2,8 @@
 
 This document states what geomcap 0.1.0 is required to do, the acceptance gates that
 decide whether it does, and how each gate is tested. Measured results for the 0.1.0 build
-are in [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/main/REPORT.md); every number quoted here is taken from it. The judgement
-calls that define some gates precisely are in [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/main/DECISIONS.md).
+are in [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md); every number quoted here is taken from it. The judgement
+calls that define some gates precisely are in [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md).
 
 Contents: 1 scope · 2 engineering rules · 3 environment · 4 conventions and interfaces ·
 5 acceptance gates · 6 integration requirements · 7 evidence and reporting · 8 running the
@@ -40,10 +40,10 @@ These rules apply to every acceptance test and to every reported number.
 1. An acceptance test is never weakened, deleted, mocked or marked xfail to make it pass.
    A failing test is investigated until the cause is found.
 2. A tolerance is never changed silently. If a tolerance is believed to be wrong, the test
-   stays failing and the evidence (numbers, log paths) is recorded in `DECISIONS.md`.
+   stays failing and the evidence (numbers, log paths) is recorded in [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md).
 3. No mechanism or explanation is stated unless it has been checked against data.
    Unverified ideas are listed under "Hypotheses, untested".
-4. Every number in `REPORT.md` comes from a file written by the run, cited next to it.
+4. Every number in [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) comes from a file written by the run, cited next to it.
 5. Absolute magnitudes are reported alongside any ratio or percentage.
 6. Skips are explicit and listed. A skipped test is not a passed test.
 7. No network access at test time. Tests are deterministic: fixed seeds, fixed Sobol
@@ -185,7 +185,7 @@ flagged VERIFY.
 Each gate is an ordinary pytest test with a real assertion of the stated quantity at the
 stated tolerance (or tighter). Each test writes its measured value, tolerance, inputs and
 pass flag to `runs/logs/<area>/<test>.json`. Gate IDs (L1.1 ... L6.4) match the rows of
-`REPORT.md` §1. "Measured" is the 0.1.0 result from that table.
+[`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §1. "Measured" is the 0.1.0 result from that table.
 
 ### 5.1 Exact geometry (`geomcap/cad/`), tests in `tests/l1_cad/`
 
@@ -219,7 +219,7 @@ indicator `chi(x, theta; eps) = 0.5 * (1 - tanh(phi / eps))` with default
 | L2.5 | `max abs(phi(x) - d(x)) < h / 10`, with `d` the distance to the OCCT tessellation at size h, on 10^4 points, both shapes, 3 values of theta | h/10 | cylinder 1.22e-4 m vs 5e-4 m |
 
 Precise definitions (exclusion radii near the medial axis and vertices, the tessellation
-deflection used for "size h", the FD step) are in `DECISIONS.md` L2-001 to L2-005.
+deflection used for "size h", the FD step) are in [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) L2-001 to L2-005.
 
 ### 5.3 Meshing (`geomcap/discretize/`), tests in `tests/l3_mesh/`
 
@@ -268,7 +268,7 @@ Gates (marker `openfoam`):
 | L4.4 | `C_D` at 9 equally spaced radii in `r = 0.05 +/- 0.001` (middle level) is fitted by a quadratic whose max residual is at least 20 times smaller than the total variation of `C_D`; both numbers reported | ratio >= 20 | residual 3.98e-6, variation 0.2583 |
 
 The solve protocol that reaches the convergence criterion (residualControl, then extensions
-of 200 iterations) is in `DECISIONS.md` L4-003.
+of 200 iterations) is in [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) L4-003.
 
 ### 5.5 Shape-parameter uncertainty (`geomcap/uq/`), tests in `tests/l5_uq/`
 
@@ -291,7 +291,7 @@ truncated at 4 sigma.
 | L5.3 (`openfoam`) | 64 Route A middle-level solves converge; first-order std lies inside the bootstrap 95 % interval of the MC std, or within 25 % of it | inside CI or 25 % | FO 0.064795 in [0.053125, 0.073301] |
 
 "Match to 2 %" and the choice of Sigma (the truncated-prior covariance) are defined in
-`DECISIONS.md` L5-008 and L5-003; the FD step is L5-007.
+[`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) L5-008 and L5-003; the FD step is L5-007.
 
 ### 5.6 Visualisation and solver bridge (`geomcap/viz/`, `geomcap/bridges/`), tests in `tests/l6_viz/`
 
@@ -323,7 +323,7 @@ numbers with a maximum absolute difference of 0.0 over 64 samples.
 
 ## 7. Evidence and reporting
 
-`REPORT.md` is the validation record. Its sections, in order:
+[`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) is the validation record. Its sections, in order:
 
 1. **Status**: one row per gate with result, measured value, tolerance and log path.
 2. **Environment**: OS, Python, resolved versions, OpenFOAM flavour and version.
@@ -343,7 +343,7 @@ The minor test-design findings were addressed after verification: L3.3 now asser
 monotone convergence (F4.1), L1 errors fail the dependent L3 and L2.5 gates instead of
 skipping them (F4.2), the L5 gates no longer share a working directory (F4.3), the
 OpenFOAM image is pinned by digest (N5.3), and combined parallelism is capped (N5.4). See
-`docs/decisions/continue.md`.
+[`docs/decisions/continue.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/continue.md).
 
 ## 8. Running the validation
 
@@ -360,7 +360,7 @@ under `runs/test/l5/`, so `-n` is safe.
 
 ## 9. Section map
 
-Code comments, `REPORT.md`, `DECISIONS.md` and the decision logs refer to sections of the
+Code comments, [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md), [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) and the decision logs refer to sections of the
 original build specification ("spec Part A §N", "Part B §N", "SPEC L2"). Its technical
 content is reproduced in this document:
 
@@ -369,7 +369,7 @@ content is reproduced in this document:
 | Part A §0 | mission, pipeline, scope boundary | §1 |
 | Part A §1 | environment, versions, OpenFOAM detection | §3.1, §3.3 |
 | Part A §2 (rules 1 to 10) | engineering rules | §2 (rule 8 of the original, local commits, is a process rule and is omitted) |
-| Part A §3 | how the build work was organised | not a technical requirement; see `REPORT.md` |
+| Part A §3 | how the build work was organised | not a technical requirement; see [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) |
 | Part A §4 | conventions, layout, core abstractions, reference shapes, contract gate | §4 |
 | Part A §5 L1 ... L6 | acceptance gates | §5.1 ... §5.6 |
 | Part A §6 | integration | §6 |

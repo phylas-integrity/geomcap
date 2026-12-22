@@ -19,7 +19,7 @@ container or an external installation and exchanges case directories as files (s
 | Solver | `simpleFoam`, laminar, steady, incompressible |
 
 All `openfoam`-marked tests and both examples were validated with this image
-(`REPORT.md` §2). Pull it once:
+([`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §2). Pull it once:
 
 ```bash
 docker pull opencfd/openfoam-default:2512
@@ -95,7 +95,7 @@ The flavour is detected from `$WM_PROJECT_VERSION`: `vNNNN` is openfoam.com, a p
 is openfoam.org. Dictionaries are written for the detected flavour. The openfoam.org variants
 were not run for 0.1.0. The post-release CFD study ran them on OpenFOAM 11
 (`openfoam/openfoam11-paraview510:11`) after three fixes, and the level-1 C_D matched v2512's
-to 5e-11 relative ([CFD accuracy study](studies/cfd-accuracy.md); `docs/decisions/cfd-accuracy.md`
+to 5e-11 relative ([CFD accuracy study](studies/cfd-accuracy.md); [`docs/decisions/cfd-accuracy.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/cfd-accuracy.md)
 CFD-008). That image is driven with `docker_runner(image, container, env_script=..., user=...)`:
 its login shell does not load OpenFOAM and its default user cannot create `/cases`, and
 `get_runner()` sets neither option.
@@ -116,14 +116,14 @@ its login shell does not load OpenFOAM and its default user cannot create `/case
 - Converged means: final initial residuals of Ux, Uy and p below 1e-6, C_D changing by less
   than 1e-6 over the last 200 iterations, exit code 0 and no FATAL in the log. The solve runs
   to `residualControl` 1e-8, then in chunks of 200 iterations until the C_D window criterion
-  holds (at most 20 chunks) (`DECISIONS.md` L4-003).
+  holds (at most 20 chunks) ([`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) L4-003).
 
 ### Route B: arbitrary STL
 
 Background `blockMesh` and `snappyHexMesh` around the STL from `to_stl` (used for `Naca4`),
 then `extrudeMesh`, `createPatch` and `transformPoints` to a one-cell-thick 2D mesh. It
 passes `checkMesh` with no failed checks at three levels. The 0.1.0 gates do not solve it
-(`DECISIONS.md` L4-005); the post-release CFD study solves the NACA 2412 case at Re = 1000
+([`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) L4-005); the post-release CFD study solves the NACA 2412 case at Re = 1000
 on levels 0-2, with no published reference to compare against
 ([CFD accuracy study](studies/cfd-accuracy.md), CFD-007).
 
@@ -135,7 +135,7 @@ on levels 0-2, with no published reference to compare against
 | 1 | 8960 | 414 | 8.12 |
 | 2 | 35840 | 846 | 103.58 |
 
-Solver times vary between runs (`REPORT.md` §6, N3.2). Importing classy_blocks takes tens of
+Solver times vary between runs ([`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §6, N3.2). Importing classy_blocks takes tens of
 seconds per fresh Python process, which each UQ worker pays once.
 
 ## Windows notes
@@ -144,7 +144,7 @@ seconds per fresh Python process, which each UQ worker pays once.
 - Install Docker Desktop (WSL 2 engine) and start it before running solver tests; geomcap
   will not start it for you. If Docker Desktop fails to start its VM with
   `Wsl/Service/RegisterDistro/CreateVm/ERROR_TIMEOUT`, `wsl --shutdown` followed by a
-  restart of Docker Desktop recovered it during validation (`DECISIONS.md` D-005).
+  restart of Docker Desktop recovered it during validation ([`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) D-005).
 - Cases are copied with `docker cp`, not bind-mounted, which avoids Windows-filesystem
   permission and performance problems inside the container.
 - Every OpenFOAM dictionary and script is written with LF line endings. Keep

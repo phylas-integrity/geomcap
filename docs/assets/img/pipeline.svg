@@ -126,5 +126,5 @@
 
   <!-- footer -->
   <text class="foot" x="500" y="548" text-anchor="middle">DFG 2D-1 cylinder, Route A finest level: C_D 5.584499 vs reference 5.5795 (0.090 %)</text>
-  <text class="foot" x="500" y="568" text-anchor="middle">UQ: Monte Carlo std 0.064361, first-order std 0.064795 (inside the MC 95 % CI); numbers from REPORT.md</text>
+  <text class="foot" x="500" y="568" text-anchor="middle">UQ: Monte Carlo std 0.064361, first-order std 0.064795 (inside the MC 95 % CI); numbers from the 0.2.0 validation report</text>
 </svg>

@@ -161,7 +161,7 @@ gradient and $\partial_\theta$ or $\partial/\partial\theta_j$ for parameter deri
 
 * Code: path and object with `::`, in backticks: `geomcap/diff/sdf.py::polygon_sdf`. Cite the
   function every time a formula describes what geomcap does.
-* Decisions: `docs/decisions/L2.md` entry `L2-001`, or `DECISIONS.md` `D-008`.
+* Decisions: [`docs/decisions/L2.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/L2.md) entry `L2-001`, or [`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) `D-008`.
 * Validation logs: their original path, `runs/logs/l2/test_eikonal_circle.json`, plus the copy
   in `book/data/` that the notebook reads.
 * Tests: `tests/l2_diff/test_gate_eikonal.py::test_eikonal_circle`.

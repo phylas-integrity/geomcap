@@ -13,7 +13,7 @@ which backend. -->
 - [ ] Tests cover the change, and `uv run pytest -m "not openfoam"` passes locally.
 - [ ] If the change touches meshing, OpenFOAM or UQ, I ran the `openfoam` tests (Docker backend) or say here why not.
 - [ ] No acceptance gate is weakened: no tolerance loosened, no test deleted, skipped, xfailed or mocked to make it pass (see `docs/validation.md`).
-- [ ] Every judgement call or deviation is recorded in `DECISIONS.md` (or the relevant `docs/decisions/` file) with reason and evidence.
+- [ ] Every judgement call or deviation is explained in this description, with reason and evidence.
 - [ ] Module boundaries hold: `tests/contract/test_import_isolation.py` passes, and no copyleft import moved outside its boundary module.
 - [ ] `uv run ruff check geomcap tests tools examples` is clean.
 - [ ] `uv.lock` is updated if dependencies changed (`uv lock --check` passes), and `LICENSES.md` is regenerated.

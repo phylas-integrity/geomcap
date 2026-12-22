@@ -64,7 +64,7 @@ flowchart LR
 
 - **Patch tagging by geometric rules, not face indices.** Rules depend only on theta, so
   they are stable across theta and across meshers (Gmsh, pytetwild re-tagging,
-  snappyHexMesh) (`DECISIONS.md` D-008).
+  snappyHexMesh) ([`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) D-008).
 - **One topology for every theta (Route A).** The classy_blocks O-grid keeps the same blocks,
   counts and gradings over the whole parameter box, so the mesh deforms smoothly and C_D is
   smooth in theta, which the first-order UQ estimate relies on (L4-002).

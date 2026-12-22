@@ -88,5 +88,5 @@ geo.space.unpack(theta)        # dict of 0-d float64 arrays: cx 0.2, cy 0.2, r 0
 - `Mesh(points, cells, patches, point_data)`: points `(N, 3)` float64; `cells` maps a meshio
   cell type to connectivity; `patches` maps a patch name to its boundary faces.
 - `.msh` files are written as **binary Gmsh 2.2**, the only variant meshio 5.3.5 round-trips
-  exactly for these meshes (`DECISIONS.md` D-015). `read_mesh` reads anything meshio reads.
+  exactly for these meshes ([`DECISIONS.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/DECISIONS.md) D-015). `read_mesh` reads anything meshio reads.
 - STEP files are written in metres.

@@ -249,7 +249,7 @@ meshio mapping: `cell_data["gmsh:physical"]` and `field_data[name] = [tag, dim]`
   * `runs/cache/<shape name>/<theta_key(theta, ...)>/` (STEP cache, L3 default outputs)
   * `runs/test/<lane>/` scratch for slow tests that keep artefacts (else use `tmp_path`)
   * `runs/pipeline/`, `runs/uq/<id>/`, `runs/uq/summary.json` (conductor/L5)
-* Gate evidence (numbers quoted in REPORT.md) must be written by tests or scripts to
+* Gate evidence (numbers quoted in docs/validation.md) must be written by tests or scripts to
   files under `runs/logs/<lane>/`, e.g. JSON with the measured value and tolerance.
 * No network access at test time; fixed seeds.
 
@@ -264,10 +264,9 @@ meshio mapping: `cell_data["gmsh:physical"]` and `field_data[name] = [tag, dim]`
 | `geomcap/discretize/openfoam.py`, new `discretize/foam_*.py` | L4 |
 | `geomcap/uq/**` | L5 |
 | `geomcap/viz/**`, `geomcap/bridges/**`, `examples/viewer.html` | L6 |
-| `examples/run_pipeline.py`, `examples/run_uq.py`, `.github/`, `README.md`, `REPORT.md`, `DECISIONS.md` | conductor |
+| `examples/run_pipeline.py`, `examples/run_uq.py`, `.github/`, `README.md` | conductor |
 | `tests/contract/`, `tests/conftest.py`, `pyproject.toml`, `uv.lock`, `tools/`, `LICENSES.md`, `docs/CONTRACT.md` | architect |
 | `tests/l1_cad/` ... `tests/l6_viz/` | L1 ... L6 respectively |
-| `docs/decisions/L<n>.md` | lane L<n> |
 
 Dependencies: a lane that needs a new package asks the conductor (architect edits
 `pyproject.toml`/`uv.lock`).
@@ -291,7 +290,7 @@ OCP/build123d/cadquery/gmsh/foamlib/classy_blocks/pytetwild. All enforced by
 
 ## 10. Decisions
 
-Lanes write their decision entries to `docs/decisions/L<n>.md` (format of DECISIONS.md:
-`## L<n>-NNN <title>`, then **Decision**, **Reason**, **Evidence**, **Owner**). The
-conductor merges them into `DECISIONS.md`. Phase 0 decisions are D-006 onwards in
-`DECISIONS.md`.
+Decisions that change this contract are described in the pull request and in `CHANGELOG.md`.
+The decision records written during the 0.1.0 and 0.2.0 builds are in the git history at tag
+`v0.2.0` (`DECISIONS.md` and `docs/decisions/`); code comments that cite an identifier such
+as `D-016` or `L4-003` refer to them.

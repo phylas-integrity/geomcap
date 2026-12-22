@@ -4,7 +4,7 @@ Post-release study of the OpenFOAM side of geomcap 0.1.0: how far the Route A dr
 DFG 2D-1 cylinder is from the converged value, why its observed order was only 0.585, a
 first solve of the Route B NACA case, the never-run openfoam.org dictionaries, and the
 Gmsh sliver tets. Decisions are in
-[`docs/decisions/cfd-accuracy.md`](https://github.com/phylas-integrity/geomcap/blob/main/docs/decisions/cfd-accuracy.md).
+[`docs/decisions/cfd-accuracy.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/cfd-accuracy.md).
 
 !!! note "Defaults unchanged"
     Every v0.1.0 default (solver, schemes, meshes, Gmsh options) is unchanged. New
@@ -180,7 +180,7 @@ iteration count. Source: `runs/studies/cfd/org.json`.
 
 ## 5. Sliver tets (Gmsh, thin extrusions)
 
-`docs/decisions/L3.md` L3-007 reported a minimum scaled Jacobian (SJ) near 5e-5 on the
+[`docs/decisions/L3.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/docs/decisions/L3.md) L3-007 reported a minimum scaled Jacobian (SJ) near 5e-5 on the
 CylinderChannel fluid. The meshes of the L3 quality gate that showed slivers, plus the
 fluid at h = w/2 = 0.005 m, were re-meshed with the opt-in Gmsh optimiser keys. SJ is the
 same metric as `volume.mesh_quality`. Source: `runs/studies/cfd/slivers.json`.
