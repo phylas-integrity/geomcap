@@ -27,11 +27,11 @@ flowchart LR
 ![Pressure and velocity magnitude around the DFG 2D-1 cylinder](assets/figures/flow_field.png)
 
 *Pressure and velocity magnitude of the converged nominal case (Route A, level 1). Data:
-`runs/pipeline/case/400/` — see the [gallery](gallery.md#flow-field).*
+`runs/pipeline/case/400/` - see the [gallery](gallery.md#flow-field).*
 
 ## Validated results
 
-Numbers are copied from the [build report](build-report.md) (§1 and §3), which cites the log file
+Numbers are copied from the [validation report](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) (§1 and §3), which cites the log file
 each one was read from. OpenFOAM v2512 (openfoam.com) in Docker.
 
 | DFG 2D-1, nominal θ = (0.2, 0.2, 0.05) m, Route A finest level | geomcap | Reference ([conventions](conventions.md)) | Error |
@@ -51,6 +51,12 @@ The radius carries 99.17 % of the first-order variance (∂C_D/∂r = 129.118 pe
 <div class="grid cards" markdown>
 
 - **[Getting started](getting-started.md)**: install with uv, run the pipeline and the UQ study.
+- **[Tutorials](tutorial/index.md)**: four executed walk-throughs (mask, shape derivatives, shape
+  uncertainty, CAD to GLB) that run on a laptop CPU with no solver.
+- **[Theory in brief](theory.md)** and the **[how-to guides](howto.md)**: the equations
+  geomcap implements, and recipes for common tasks.
+- **[API reference](api/index.md)**: every public module, function and class with its docstring.
+- **[FAQ](faq.md)**, **[glossary](glossary.md)** and **[limitations](limitations.md)**.
 - **[Gallery](gallery.md)**: SDF and mask, shape velocity, meshes, flow field, convergence and
   UQ figures, each with the file it was drawn from.
 - **[2D demo](demos/2d.md)**: scrub φ and χ of the cylinder over r and of the NACA 2412 over α.
@@ -58,8 +64,8 @@ The radius carries 99.17 % of the first-order variance (∂C_D/∂r = 129.118 pe
   fluid-domain patches in the browser.
 - **[Bridge API](bridge-api.md)**: `mask`, `sdf_on_grid`, `boundary_velocity`,
   `shape_gradient` for JAX solvers.
-- **[Validation](validation.md)** and the **[report](build-report.md)**: every gate, tolerance and
-  measured value.
+- **[Validation](validation.md)**: every gate, tolerance and measured value; the original
+  [validation report](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) is in the git history.
 - **[Theory book](https://phylas-integrity.github.io/geomcap/theory/)**: the mathematics behind
   the pipeline (signed distance, smoothed masks, shape derivatives, meshing, flow and UQ), with
   definitions, proofs and executable notebooks.

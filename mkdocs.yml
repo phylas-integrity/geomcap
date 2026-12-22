@@ -77,12 +77,32 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Tutorials:
+      - tutorial/index.md
+      - 1. Parameters to mask: tutorial/01-parameters-to-mask.md
+      - 2. Shape derivatives: tutorial/02-shape-derivatives.md
+      - 3. Shape uncertainty: tutorial/03-shape-uncertainty.md
+      - 4. CAD, meshes and GLB: tutorial/04-cad-mesh-glb.md
   - Guide:
       - Architecture: architecture.md
+      - Theory in brief: theory.md
+      - How-to guides: howto.md
       - Conventions: conventions.md
       - Bridge API: bridge-api.md
       - OpenFOAM backend: openfoam-backend.md
       - Validation: validation.md
+      - Limitations: limitations.md
+  - API reference:
+      - api/index.md
+      - core: api/core.md
+      - shapes: api/shapes.md
+      - cad: api/cad.md
+      - diff: api/diff.md
+      - discretize: api/discretize.md
+      - uq: api/uq.md
+      - viz: api/viz.md
+      - bridges: api/bridges.md
+      - parallel and top level: api/misc.md
   - Gallery: gallery.md
   - Demos:
       - 2D: demos/2d.md
@@ -90,7 +110,10 @@ nav:
   - Studies:
       - Shape UQ, N = 256: studies/uq-256.md
       - CFD accuracy: studies/cfd-accuracy.md
-  - Report: build-report.md
-  - Contract: CONTRACT.md
+  - Reference:
+      - FAQ: faq.md
+      - Glossary: glossary.md
+      - Changelog: changelog.md
+      - Contract: CONTRACT.md
   # The Jupyter Book theory book (book/), deployed at /theory/ by .github/workflows/docs.yml.
   - Theory book: https://phylas-integrity.github.io/geomcap/theory/
