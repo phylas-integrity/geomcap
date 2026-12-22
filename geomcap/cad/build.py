@@ -79,12 +79,21 @@ def _cylinder(cx: float, cy: float, r: float, w: float):
 
 
 def cylinder_channel_solid(theta, w: float):
+    """B-rep of the cylinder as a solid.
+
+    ``theta = (cx, cy, r)`` in metres, ``w`` the extrusion depth along z. Returns an OCCT solid.
+    """
     cx, cy, r = _theta_np(theta, 3)
     w = _check_w(w)
     return _checked(_cylinder(float(cx), float(cy), float(r), w))
 
 
 def cylinder_channel_fluid(theta, w: float):
+    """B-rep of the DFG channel with the cylinder cut out (the fluid domain).
+
+    ``theta = (cx, cy, r)``; the cylinder must lie strictly inside the channel, otherwise
+    ``ValueError`` is raised. ``w`` is the depth along z.
+    """
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
     from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
     from OCP.gp import gp_Pnt
@@ -105,6 +114,12 @@ def cylinder_channel_fluid(theta, w: float):
 
 
 def naca4_solid(theta, w: float, n: int):
+    """B-rep of a NACA 4-digit section as an extruded polygon solid.
+
+    ``theta = (m, p, t, alpha)``; the section is the ``n``-vertex polyline of
+    ``naca4_points`` extruded by ``w`` along z. Raises ``ValueError`` if an edge is shorter
+    than the OCCT confusion tolerance (reduce ``n``).
+    """
     from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon
     from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
     from OCP.gp import gp_Pnt, gp_Vec

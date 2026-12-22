@@ -57,7 +57,8 @@ class Runner(Protocol):
     version: str
 
     def run(self, case_dir: Path, argv: list[str], log_path: Path,
-            timeout: float | None = None) -> int: ...
+            timeout: float | None = None) -> int:
+        """Run ``argv`` in ``case_dir``, log to ``log_path``, return the exit code."""
 
 
 def flavour_from_version(version: str) -> str:
@@ -135,6 +136,7 @@ class DockerRunner:
                     timeout=timeout)
 
     def remote_dir(self, case_dir: Path) -> str:
+        """Path of the case inside the container."""
         return f"{CONTAINER_ROOT}/{case_id(case_dir)}"
 
     def ensure_running(self) -> None:
@@ -157,6 +159,7 @@ class DockerRunner:
                                f"{r.stderr.strip()[:300]}")
 
     def copy_in(self, case_dir: Path) -> str:
+        """Copy the case into the container and return its remote path."""
         case_dir = Path(case_dir).resolve()
         self.ensure_running()
         rdir = self.remote_dir(case_dir)
@@ -169,6 +172,7 @@ class DockerRunner:
         return rdir
 
     def copy_out(self, case_dir: Path) -> None:
+        """Copy the case back from the container into ``case_dir``."""
         case_dir = Path(case_dir).resolve()
         rdir = self.remote_dir(case_dir)
         r = _run(["docker", "cp", f"{self.container}:{rdir}/.", str(case_dir)], timeout=600)
@@ -176,6 +180,7 @@ class DockerRunner:
             raise RuntimeError(f"docker cp out failed: {r.stderr.strip()}")
 
     def cleanup(self, case_dir: Path) -> None:
+        """Remove the case from the container."""
         self.exec(f"rm -rf {shlex.quote(self.remote_dir(case_dir))}", timeout=120)
 
     # -- frozen interface --------------------------------------------------------------
@@ -226,6 +231,7 @@ class WslRunner:
         self.version = version
 
     def exec(self, script: str, timeout: float | None = None) -> subprocess.CompletedProcess:
+        """Run a bash script in a WSL login shell with the OpenFOAM environment sourced."""
         full = f"source {shlex.quote(self.bashrc)} >/dev/null 2>&1; {script}"
         return _run(["wsl", "-d", self.distro, "-u", "root", "--", "bash", "-lc", full],
                     timeout=timeout)
@@ -238,6 +244,7 @@ class WslRunner:
 
     def run(self, case_dir: Path, argv: list[str], log_path: Path,
             timeout: float | None = None) -> int:
+        """Copy the case into WSL, run ``argv``, copy the case back, return the exit code."""
         case_dir = Path(case_dir).resolve()
         rdir = f"{WSL_ROOT}/{case_id(case_dir)}"
         host = shlex.quote(self._wsl_path(case_dir))

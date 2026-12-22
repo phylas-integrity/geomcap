@@ -104,6 +104,11 @@ def volume_mesh(step_path, h: float, kind: str = "tet", patch_rules=(), *, out_p
                 fallback: bool = True, timeout: float = 1800.0, h_min: float | None = None,
                 report: dict | None = None, tetwild_options: dict | None = None,
                 **worker_options) -> Mesh:
+    """Tetrahedral mesh of a STEP solid at target size ``h``.
+
+    ``kind`` must be ``'tet'``. If the Gmsh route fails and ``fallback`` is true, pytetwild is
+    used. ``report`` is filled with what happened. Returns a :class:`~geomcap.core.mesh.Mesh`.
+    """
     if kind != "tet":
         raise ValueError(f"kind must be 'tet', got {kind!r}")
     step_path = Path(step_path)

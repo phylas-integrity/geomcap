@@ -33,6 +33,7 @@ class HeavyMixin:
         raise NotImplementedError
 
     def patch_rules(self, domain: str) -> tuple[PatchRule, ...]:  # pragma: no cover
+        """Patch-tagging rules for ``domain`` (provided by the subclass)."""
         raise NotImplementedError
 
     def _key_extra(self) -> tuple[float, ...]:  # pragma: no cover
@@ -63,17 +64,20 @@ class HeavyMixin:
 
     # --- exports -----------------------------------------------------------------------
     def to_step(self, path, *, domain: str = "solid") -> Path:
+        """Write the B-rep of ``domain`` to a STEP file and return the path."""
         from geomcap.cad import io as cad_io
 
         return Path(cad_io.write_step(self._build(domain), Path(path)))
 
     def to_stl(self, path, h, *, domain: str = "solid") -> Path:
+        """Write an STL of ``domain`` with deflection ``h`` and return the path."""
         from geomcap.cad import io as cad_io
 
         return Path(cad_io.write_stl(self._build(domain), Path(path), float(h)))
 
     # --- meshes ------------------------------------------------------------------------
     def surface_mesh(self, h: float, *, domain: str = "solid") -> Mesh:
+        """Surface mesh of ``domain`` at target size ``h``, patches tagged."""
         from geomcap.discretize import surface
 
         return surface.surface_mesh(
@@ -81,6 +85,7 @@ class HeavyMixin:
         )
 
     def volume_mesh(self, h: float, kind: str = "tet", *, domain: str | None = None) -> Mesh:
+        """Tetrahedral mesh of ``domain`` (default: the geometry's volume domain) at size ``h``."""
         from geomcap.discretize import volume
 
         domain = domain or self.volume_domain
@@ -90,6 +95,7 @@ class HeavyMixin:
 
     # --- solver / viz ------------------------------------------------------------------
     def to_openfoam(self, case_dir, **opts) -> Path:
+        """Write an OpenFOAM case for this geometry into ``case_dir``; ``opts`` go to the writer."""
         from geomcap.discretize import openfoam
 
         return Path(openfoam.write_case(self, Path(case_dir), **opts))

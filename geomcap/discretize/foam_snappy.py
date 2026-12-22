@@ -58,6 +58,7 @@ def read_stl(path: Path) -> np.ndarray:
 
 
 def write_stl_ascii(tris: np.ndarray, path: Path, solid: str = "body") -> Path:
+    """Write triangles ``(n, 3, 3)`` as an ASCII STL named ``solid`` and return the path."""
     lines = [f"solid {solid}"]
     for t in tris:
         nrm = np.cross(t[1] - t[0], t[2] - t[0])

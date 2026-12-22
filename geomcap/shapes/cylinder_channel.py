@@ -81,6 +81,7 @@ def cylinder_boundary_points(theta, n: int):
 
 
 def fluid_patch_rules(theta, w: float = DEFAULT_W, tol: float = 1e-6) -> tuple[PatchRule, ...]:
+    """Patch rules of the fluid domain: inlet, outlet, walls, body, front and back."""
     cx, cy, r = (float(v) for v in jnp.asarray(theta))
     return (
         PatchRule("back", "plane", axis=2, value=0.0, tol=tol),
@@ -94,6 +95,7 @@ def fluid_patch_rules(theta, w: float = DEFAULT_W, tol: float = 1e-6) -> tuple[P
 
 
 def solid_patch_rules(theta, w: float = DEFAULT_W, tol: float = 1e-6) -> tuple[PatchRule, ...]:
+    """Patch rules of the cylinder solid: body, front and back."""
     cx, cy, r = (float(v) for v in jnp.asarray(theta))
     return (
         PatchRule("back", "plane", axis=2, value=0.0, tol=tol),
@@ -121,12 +123,15 @@ class CylinderChannel(HeavyMixin):
         object.__setattr__(self, "w", float(self.w))
 
     def with_theta(self, theta) -> CylinderChannel:
+        """A copy at a new ``theta = (cx, cy, r)``."""
         return replace(self, theta=theta)
 
     def sdf(self):
+        """The cylinder SDF ``phi(x, theta)``."""
         return cylinder_sdf
 
     def boundary_points(self, n: int):
+        """Function ``theta -> (n, 3)`` of ``n`` equispaced points on the circle, z = 0."""
         n = int(n)
 
         def bp(theta):
@@ -135,6 +140,7 @@ class CylinderChannel(HeavyMixin):
         return bp
 
     def patch_rules(self, domain: str = "fluid") -> tuple[PatchRule, ...]:
+        """Patch rules for ``'fluid'`` or ``'solid'``; other values raise ``ValueError``."""
         if domain == "fluid":
             return fluid_patch_rules(self.theta, self.w)
         if domain == "solid":

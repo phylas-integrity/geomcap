@@ -165,6 +165,7 @@ def run_job(job: dict) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the job JSON given by ``--job``; write ``<out>.report.json``; exit 0 iff ok."""
     ap = argparse.ArgumentParser(prog="python -m geomcap.discretize.gmsh_worker")
     ap.add_argument("--job", required=True, type=Path, help="job JSON path")
     args = ap.parse_args(argv)

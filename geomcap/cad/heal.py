@@ -27,6 +27,12 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class HealReport:
+    """What :func:`heal` found and changed.
+
+    Records the sewing tolerance, the maximum edge/vertex tolerance before and after, free
+    edge counts, the number of faces fixed, solid and shell counts, validity and closedness
+    of the result, the faces before and after, the volume of the result, and any messages.
+    """
     sewing_tolerance: float
     max_tolerance_before: float
     max_tolerance_after: float
@@ -119,6 +125,11 @@ def _volume(shape) -> float:
 
 # --- heal -----------------------------------------------------------------------------------
 def heal(shape, *, tol: float = 1e-6):
+    """Sew and fix an OCCT shape, returning ``(healed_shape, HealReport)``.
+
+    ``tol`` is the sewing tolerance in metres and must be positive. Accepts a build123d
+    shape or a non-null ``TopoDS_Shape``; anything else raises ``TypeError``.
+    """
     from build123d import Compound, Solid
     from OCP.BRep import BRep_Builder, BRep_Tool
     from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeSolid, BRepBuilderAPI_Sewing

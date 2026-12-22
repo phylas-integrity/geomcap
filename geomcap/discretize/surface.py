@@ -53,6 +53,11 @@ def _orient(points: np.ndarray, tris: np.ndarray) -> np.ndarray:
 def surface_mesh(step_path, h: float, *, patch_rules=(), out_path=None,
                  timeout: float = 600.0, h_min: float | None = None,
                  report: dict | None = None, **worker_options) -> Mesh:
+    """Triangulate the surface of a STEP file with Gmsh at target size ``h``.
+
+    Gmsh runs in an isolated subprocess. ``patch_rules`` tag the boundary patches; ``report``,
+    if given, is filled with the worker report. Returns a :class:`~geomcap.core.mesh.Mesh`.
+    """
     step_path = Path(step_path)
     rules = tuple(patch_rules)
     out = Path(out_path) if out_path is not None else default_out_path(step_path, h, 2, rules)

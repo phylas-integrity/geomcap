@@ -128,6 +128,7 @@ def _xs_read(reader, path: Path, kind: str):
 
 # --- STEP -----------------------------------------------------------------------------------
 def write_step(shape, path):
+    """Write ``shape`` to a STEP file in metres and return the path."""
     from OCP.IFSelect import IFSelect_RetDone
     from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
 
@@ -146,6 +147,7 @@ def write_step(shape, path):
 
 
 def read_step(path):
+    """Read a STEP file and return the shape. Raises ``RuntimeError`` if the read fails."""
     from OCP.STEPControl import STEPControl_Reader
 
     return _xs_read(STEPControl_Reader(), _in_path(path), "STEP")
@@ -153,6 +155,7 @@ def read_step(path):
 
 # --- IGES -----------------------------------------------------------------------------------
 def read_iges(path):
+    """Read an IGES file and return the shape. Raises ``RuntimeError`` if the read fails."""
     from OCP.IGESControl import IGESControl_Reader
 
     return _xs_read(IGESControl_Reader(), _in_path(path), "IGES")
@@ -160,6 +163,7 @@ def read_iges(path):
 
 # --- BREP (OCCT native, unitless: model units = metres) --------------------------------------
 def write_brep(shape, path):
+    """Write ``shape`` in OCCT's native BREP format (unitless, model units are metres)."""
     from OCP.BRepTools import BRepTools
 
     s = _topods(shape)
@@ -170,6 +174,7 @@ def write_brep(shape, path):
 
 
 def read_brep(path):
+    """Read an OCCT BREP file and return the shape."""
     from OCP.BRep import BRep_Builder
     from OCP.BRepTools import BRepTools
     from OCP.TopoDS import TopoDS_Shape

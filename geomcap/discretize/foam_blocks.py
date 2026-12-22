@@ -43,6 +43,11 @@ EXTENDED_LEVELS = (0, 1, 2, 3, 4)
 
 @dataclass(frozen=True)
 class LevelSpec:
+    """Cell counts and expansion ratios of one Route A refinement level.
+
+    ``n_c`` cells along each O-grid side, ``n_r`` radial cells, ``n_d`` downstream cells,
+    ``g_r`` and ``g_d`` the total radial and downstream expansion ratios.
+    """
     n_c: int          # cells along each O-grid side (per quarter of the circle)
     n_r: int          # radial cells from square to circle
     n_d: int          # downstream cells along x
@@ -135,6 +140,7 @@ def route_a_blocks(theta, level: int = 1, spec: LevelSpec | None = None) -> list
 
 
 def n_cells(level: int, spec: LevelSpec | None = None) -> int:
+    """Total 2D cell count of the Route A mesh at ``level``: ``4 n_c n_r + n_d n_c``."""
     s = _spec(level, spec)
     return 4 * s.n_c * s.n_r + s.n_d * s.n_c
 

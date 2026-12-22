@@ -163,12 +163,14 @@ def _strip_foam_list(text: str) -> str:
 
 
 def read_points(path: Path) -> np.ndarray:
+    """Read an OpenFOAM ``polyMesh/points`` file into an ``(n, 3)`` array."""
     body = _strip_foam_list(Path(path).read_text(encoding="utf-8"))
     vals = np.array(body.replace("(", " ").replace(")", " ").split(), dtype=np.float64)
     return vals.reshape(-1, 3)
 
 
 def read_faces(path: Path) -> list[list[int]]:
+    """Read an OpenFOAM ``polyMesh/faces`` file into a list of vertex-index lists."""
     body = _strip_foam_list(Path(path).read_text(encoding="utf-8"))
     return [[int(v) for v in grp.split()] for grp in re.findall(r"\d+\s*\(([^)]*)\)", body)]
 

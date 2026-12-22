@@ -49,6 +49,7 @@ def _write(path: Path, entries: dict, cls: str = "dictionary", obj: str | None =
 
 
 def write_text_lf(path: Path, text: str) -> Path:
+    """Write ``text`` as UTF-8 with LF line endings, creating parent directories."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -93,6 +94,11 @@ def write_system(case_dir: Path, *, w: float, cofr, max_iter: int,
                  flavour: str = "openfoam.com", patches=("body",), mag_u: float = U_MEAN,
                  l_ref: float = D_REF, u_relax: float = DEFAULT_U_RELAX,
                  n_non_orth: int = DEFAULT_N_NON_ORTH) -> None:
+    """Write ``system/`` (controlDict, fvSchemes, fvSolution, force coefficients).
+
+    ``w`` is the case depth, ``cofr`` the centre of rotation, ``max_iter`` the SIMPLE
+    iteration cap; the remaining keywords set schemes, relaxation and reference values.
+    """
     case_dir = Path(case_dir)
     control = {
         "startFrom": "latestTime",
@@ -147,6 +153,7 @@ def write_system(case_dir: Path, *, w: float, cofr, max_iter: int,
 
 
 def write_constant(case_dir: Path, flavour: str = "openfoam.com") -> None:
+    """Write ``constant/`` (transport and turbulence properties) for the given ``flavour``."""
     case_dir = Path(case_dir)
     from foamlib import Dimensioned, DimensionSet
 
@@ -217,9 +224,11 @@ def rewrite_inlet(case_dir: Path, inlet_y: np.ndarray) -> None:
 
 
 def write_meta(case_dir: Path, meta: dict) -> Path:
+    """Write ``geomcap_case.json`` (case provenance) into ``case_dir``."""
     return write_text_lf(Path(case_dir) / "geomcap_case.json",
                          json.dumps(meta, indent=2, sort_keys=True) + "\n")
 
 
 def read_meta(case_dir: Path) -> dict:
+    """Read ``geomcap_case.json`` from ``case_dir``."""
     return json.loads((Path(case_dir) / "geomcap_case.json").read_text(encoding="utf-8"))

@@ -115,6 +115,7 @@ def naca4_boundary_points(theta, n: int, n_poly: int = 200):
 
 
 def solid_patch_rules(w: float = DEFAULT_W, tol: float = 1e-6) -> tuple[PatchRule, ...]:
+    """Patch rules of the section solid: front and back planes, everything else is ``body``."""
     return (
         PatchRule("back", "plane", axis=2, value=0.0, tol=tol),
         PatchRule("front", "plane", axis=2, value=w, tol=tol),
@@ -146,6 +147,7 @@ class Naca4(HeavyMixin):
         object.__setattr__(self, "n_points", n)
 
     def with_theta(self, theta) -> Naca4:
+        """A copy at a new ``theta = (m, p, t, alpha)``."""
         return replace(self, theta=theta)
 
     def points(self, n: int | None = None):
@@ -153,6 +155,7 @@ class Naca4(HeavyMixin):
         return naca4_points(self.theta, self.n_points if n is None else n)
 
     def sdf(self):
+        """The polygon SDF ``phi(x, theta)`` of the ``n_points`` section polyline."""
         n_poly = self.n_points
 
         def phi(x, theta):
@@ -161,6 +164,7 @@ class Naca4(HeavyMixin):
         return phi
 
     def boundary_points(self, n: int):
+        """Function ``theta -> (n, 3)`` of ``n`` arc-length-equispaced boundary points, z = 0."""
         n, n_poly = int(n), self.n_points
 
         def bp(theta):
@@ -169,6 +173,7 @@ class Naca4(HeavyMixin):
         return bp
 
     def patch_rules(self, domain: str = "solid") -> tuple[PatchRule, ...]:
+        """Patch rules; only the ``'solid'`` domain exists, others raise ``ValueError``."""
         if domain == "solid":
             return solid_patch_rules(self.w)
         raise ValueError(f"Naca4 has only the 'solid' domain, got {domain!r}")

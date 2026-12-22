@@ -42,13 +42,20 @@ KINDS = ("normal", "truncated_normal", "uniform")
 
 @runtime_checkable
 class Prior(Protocol):
+    """Interface of a prior on a parameter space.
+
+    ``ppf`` maps the unit cube to parameters, ``mean`` and ``cov`` give the first two moments.
+    """
     space: ParamSpace
 
-    def ppf(self, u) -> np.ndarray: ...
+    def ppf(self, u) -> np.ndarray:
+        """Map points ``(n, d)`` of the unit cube to parameter vectors ``(n, d)``."""
 
-    def mean(self) -> np.ndarray: ...
+    def mean(self) -> np.ndarray:
+        """Mean parameter vector, shape ``(d,)``."""
 
-    def cov(self) -> np.ndarray: ...
+    def cov(self) -> np.ndarray:
+        """Covariance matrix, shape ``(d, d)``."""
 
 
 @dataclass(frozen=True)
@@ -81,19 +88,23 @@ class Marginal:
         return stats.uniform(loc=self.loc - self.scale, scale=2.0 * self.scale)
 
     def ppf(self, u: np.ndarray) -> np.ndarray:
+        """Inverse CDF at ``u`` in [0, 1]; a zero-scale marginal returns ``loc``."""
         if self.scale == 0.0:
             return np.full(np.shape(u), self.loc, dtype=np.float64)
         return np.asarray(self._dist().ppf(u), dtype=np.float64)
 
     def mean(self) -> float:
+        """Mean of the marginal (equal to ``loc``; every marginal here is symmetric)."""
         return float(self.loc)  # every marginal here is symmetric about loc
 
     def var(self) -> float:
+        """Variance of the distribution actually sampled (truncated for ``truncated_normal``)."""
         if self.scale == 0.0:
             return 0.0
         return float(self._dist().var())
 
     def support(self) -> tuple[float, float]:
+        """``(lo, hi)`` bounds of the support; infinite for an untruncated normal."""
         if self.kind == "normal" and self.scale > 0.0:
             return (-np.inf, np.inf)
         half = {"truncated_normal": self.k * self.scale, "uniform": self.scale}.get(
@@ -114,6 +125,7 @@ class IndependentPrior:
 
     @property
     def dim(self) -> int:
+        """Number of parameters."""
         return self.space.dim
 
     def ppf(self, u) -> np.ndarray:
@@ -126,18 +138,23 @@ class IndependentPrior:
         return np.stack([m.ppf(u[:, i]) for i, m in enumerate(self.marginals)], axis=1)
 
     def mean(self) -> np.ndarray:
+        """Mean vector, shape ``(d,)``."""
         return np.array([m.mean() for m in self.marginals], dtype=np.float64)
 
     def var(self) -> np.ndarray:
+        """Per-parameter variances, shape ``(d,)``."""
         return np.array([m.var() for m in self.marginals], dtype=np.float64)
 
     def std(self) -> np.ndarray:
+        """Per-parameter standard deviations, shape ``(d,)``."""
         return np.sqrt(self.var())
 
     def cov(self) -> np.ndarray:
+        """Diagonal covariance matrix, shape ``(d, d)``."""
         return np.diag(self.var())
 
     def support(self) -> tuple[np.ndarray, np.ndarray]:
+        """Lower and upper support bounds, each of shape ``(d,)``."""
         lo, hi = zip(*(m.support() for m in self.marginals), strict=True)
         return np.array(lo, dtype=np.float64), np.array(hi, dtype=np.float64)
 

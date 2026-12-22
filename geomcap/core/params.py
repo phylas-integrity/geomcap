@@ -52,18 +52,22 @@ class ParamSpace:
     # --- introspection -------------------------------------------------------------
     @property
     def params(self) -> tuple[Param, ...]:
+        """The parameters, in order."""
         return self._params
 
     @property
     def names(self) -> tuple[str, ...]:
+        """Parameter names, in order."""
         return tuple(p.name for p in self._params)
 
     @property
     def units(self) -> tuple[str, ...]:
+        """Parameter units, in order."""
         return tuple(p.unit for p in self._params)
 
     @property
     def dim(self) -> int:
+        """Number of parameters."""
         return len(self._params)
 
     def __len__(self) -> int:

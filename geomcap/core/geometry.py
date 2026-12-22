@@ -29,27 +29,43 @@ from geomcap.core.types import Array
 
 @runtime_checkable
 class Geometry(Protocol):
+    """Structural interface every geometry implements (frozen in docs/CONTRACT.md).
+
+    A geometry is a parameter vector ``theta`` plus the means to turn it into a B-rep,
+    a differentiable SDF, boundary points, meshes and solver cases.
+    """
     space: ParamSpace
     theta: jnp.ndarray
 
-    def brep(self) -> Any: ...  # OCCT shape of the SOLID body
+    def brep(self) -> Any:
+        """OCCT shape of the solid body."""
 
-    def fluid_brep(self) -> Any: ...  # OCCT shape of the fluid domain, if any (else None)
+    def fluid_brep(self) -> Any:
+        """OCCT shape of the fluid domain, or ``None`` if the geometry has none."""
 
-    def sdf(self) -> Callable[[Array, Array], Array]: ...  # phi(x, theta), JAX, batched over x
+    def sdf(self) -> Callable[[Array, Array], Array]:
+        """The signed distance function ``phi(x, theta)`` in JAX, batched over ``x``."""
 
-    def surface_mesh(self, h: float) -> Mesh: ...
+    def surface_mesh(self, h: float) -> Mesh:
+        """Triangulated surface mesh with target size ``h`` and tagged patches."""
 
-    def volume_mesh(self, h: float, kind: str = "tet") -> Mesh: ...
+    def volume_mesh(self, h: float, kind: str = "tet") -> Mesh:
+        """Tetrahedral volume mesh with target size ``h`` and tagged patches."""
 
-    def boundary_points(self, n: int) -> Callable[[Array], Array]: ...  # theta -> (n,3), JAX
+    def boundary_points(self, n: int) -> Callable[[Array], Array]:
+        """Return a JAX function ``theta -> (n, 3)`` of points on the boundary."""
 
-    def with_theta(self, theta) -> Geometry: ...
+    def with_theta(self, theta) -> Geometry:
+        """A copy of the geometry at a new parameter vector."""
 
-    def to_step(self, path): ...
+    def to_step(self, path):
+        """Write the B-rep to a STEP file."""
 
-    def to_stl(self, path, h): ...
+    def to_stl(self, path, h):
+        """Write an STL surface with chordal deflection ``h``."""
 
-    def to_openfoam(self, case_dir, **opts): ...
+    def to_openfoam(self, case_dir, **opts):
+        """Write a ready-to-run OpenFOAM case into ``case_dir``."""
 
-    def to_glb(self, path, fields: dict[str, Array] | None = None): ...
+    def to_glb(self, path, fields: dict[str, Array] | None = None):
+        """Write a GLB with optional per-vertex ``fields``."""

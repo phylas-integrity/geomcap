@@ -116,16 +116,20 @@ class Mesh:
 
     @property
     def n_points(self) -> int:
+        """Number of points."""
         return int(self.points.shape[0])
 
     @property
     def n_cells(self) -> int:
+        """Total number of cells over all cell types."""
         return int(sum(a.shape[0] for a in self.cells.values()))
 
     def patch_names(self) -> tuple[str, ...]:
+        """Names of the tagged boundary patches, in insertion order."""
         return tuple(self.patches)
 
     def n_faces(self, patch: str) -> int:
+        """Number of faces in ``patch`` (0 if the patch does not exist)."""
         return int(sum(a.shape[0] for a in self.patches.get(patch, {}).values()))
 
     def with_point_data(self, **fields: np.ndarray) -> Mesh:
@@ -134,17 +138,21 @@ class Mesh:
 
     # --- meshio round trip -----------------------------------------------------------
     def to_meshio(self) -> Any:
+        """Convert to a ``meshio.Mesh``; patches become physical groups."""
         return to_meshio(self)
 
     @classmethod
     def from_meshio(cls, m: Any) -> Mesh:
+        """Build a :class:`Mesh` from a ``meshio.Mesh``."""
         return from_meshio(m)
 
     def write(self, path: str | Path, file_format: str | None = None) -> Path:
+        """Write the mesh with meshio; ``file_format`` overrides the extension. Returns the path."""
         return write_mesh(self, path, file_format)
 
     @classmethod
     def read(cls, path: str | Path, file_format: str | None = None) -> Mesh:
+        """Read a mesh file written by :meth:`write`."""
         return read_mesh(path, file_format)
 
 
@@ -299,6 +307,11 @@ class PatchRule:
         object.__setattr__(self, "center", tuple(float(c) for c in self.center))
 
     def matches(self, points) -> bool:
+        """True iff every point of ``points`` lies on this rule's surface within ``tol``.
+
+        ``kind`` is ``'plane'`` (``x[axis] == value``), ``'cylinder'`` (distance to the axis
+        equals ``radius``) or ``'any'`` (always true). An empty point set never matches.
+        """
         p = np.asarray(points, dtype=np.float64).reshape(-1, 3)
         if p.shape[0] == 0:
             return False
@@ -312,11 +325,13 @@ class PatchRule:
         return bool(np.all(np.abs(dist - self.radius) <= self.tol))
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON-ready dict; inverse of :meth:`from_dict`."""
         return {"name": self.name, "kind": self.kind, "axis": self.axis, "value": self.value,
                 "center": list(self.center), "radius": self.radius, "tol": self.tol}
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> PatchRule:
+        """Build a rule from the dict produced by :meth:`to_dict`."""
         return cls(name=d["name"], kind=d["kind"], axis=int(d.get("axis", 2)),
                    value=float(d.get("value", 0.0)),
                    center=tuple(d.get("center", (0.0, 0.0, 0.0))),

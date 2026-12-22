@@ -144,6 +144,10 @@ def compact(points: np.ndarray, cells: dict, patches: dict):
 
 
 def tet_signed_volumes(points: np.ndarray, tets: np.ndarray) -> np.ndarray:
+    """Signed volume of each tetrahedron; negative means inverted.
+
+    ``points`` is ``(n, 3)`` and ``tets`` is ``(m, 4)`` indices.
+    """
     p = np.asarray(points)[np.asarray(tets)]
     a, b, c = p[:, 1] - p[:, 0], p[:, 2] - p[:, 0], p[:, 3] - p[:, 0]
     return np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0
