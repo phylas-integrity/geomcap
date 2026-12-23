@@ -413,12 +413,12 @@ The [limitations page](https://phylas-integrity.github.io/geomcap/limitations/) 
 
 ## Status
 
-Status as of 2026-12-15 (release v0.2.0, 2026-12-01).
+Status as of 2026-12-22 (release v0.2.1, 2026-12-22).
 
 | Area | State |
 |---|---|
-| Exact geometry, SDF, meshing, UQ, GLB export | Released in 0.2.0; covered by the non-OpenFOAM CI suite |
-| OpenFOAM Route A (O-grid) on the DFG 2D-1 benchmark | Validated; scheduled `openfoam` workflow last passed 2026-12-14 |
+| Exact geometry, SDF, meshing, UQ, GLB export | Released in 0.2.x; covered by the non-OpenFOAM CI suite |
+| OpenFOAM Route A (O-grid) on the DFG 2D-1 benchmark | Validated; scheduled `openfoam` workflow last passed 2026-12-21 |
 | OpenFOAM Route B (snappyHexMesh), NACA 2412 | Solved; no published reference to compare against yet |
 | WSL runner backend | Implemented, not yet validated |
 | Free-form deformation, structural adapter | Planned (see Roadmap) |

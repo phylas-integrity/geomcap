@@ -7,6 +7,10 @@ change public interfaces.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+Documentation and packaging release. No default, gate or tolerance changed.
+
 ### Added
 
 - Social-preview image (`docs/assets/img/social-preview.png`, built by `scripts/make_social_preview.py`) and a dated
@@ -30,6 +34,8 @@ change public interfaces.
 
 ### Fixed
 
+- Every reference in `docs/theory.md` was checked against Crossref or the NASA Technical Reports Server
+  (title, authors, year); none needed correction.
 - Lint: `scripts/make_social_preview.py` exceeded the line length, which turned the `ci`
   workflow red on main.
 
@@ -160,6 +166,7 @@ First public release.
 - The openfoam.org dictionary variants have never been run against an openfoam.org install.
 - See [`REPORT.md`](https://github.com/phylas-integrity/geomcap/blob/070f4eb/REPORT.md) §4 and §5 for the full list of deviations and untested hypotheses.
 
-[Unreleased]: https://github.com/phylas-integrity/geomcap/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/phylas-integrity/geomcap/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/phylas-integrity/geomcap/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/phylas-integrity/geomcap/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/phylas-integrity/geomcap/releases/tag/v0.1.0
