@@ -50,7 +50,7 @@ Issues = "https://github.com/phylas-integrity/geomcap/issues"
 Changelog = "https://github.com/phylas-integrity/geomcap/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest==9.2.0", "pytest-xdist==3.8.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.17.6"]
+dev = ["pytest==9.2.0", "pytest-xdist==3.9.0", "pytest-cov==7.1.0", "coverage==7.18.1", "ruff==0.17.8"]
 # examples/run_uq.py plots with matplotlib; pinned here at the version already locked as a
 # transitive dependency of pyvista/vtk (REPORT deviation 11; continue.md C-005).
 # Install with `uv sync --group examples`.
@@ -59,12 +59,12 @@ examples = ["matplotlib==3.11.2"]
 # CI renders committed notebook outputs only: `uv run --only-group book jupyter-book build book/`.
 # Executing notebooks locally needs geomcap too: `uv run --group book python book/tools/run_notebooks.py`.
 book = [
-    "jupyter-book==1.0.4.post1",
+    "jupyter-book==2.2.0",
     "sphinx-proof==0.4.1",
     "sphinx-exercise==1.2.2",
     "sphinxcontrib-bibtex==2.7.0",
-    "sphinx-book-theme==1.3.0",
-    "jupytext==1.19.7",
+    "sphinx-book-theme==1.4.0",
+    "jupytext==1.19.8",
     "matplotlib==3.11.2",
 ]
 
